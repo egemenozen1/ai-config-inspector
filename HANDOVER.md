@@ -1,6 +1,6 @@
 # Handover — AI Config Inspector
 
-_Last updated: 2026-11-30 · version 0.1.0 (unreleased)_
+_Last updated: 2026-11-30 · version 0.1.0 (released)_
 
 ## State
 - CLI (`bin/aci.js`, including `aci demo`), analysis engine (92 rules), text/JSON/Markdown/HTML renderers, synthetic examples, tests and docs.
@@ -14,7 +14,11 @@ _Last updated: 2026-11-30 · version 0.1.0 (unreleased)_
 - Embedded font: Archivo (SIL OFL 1.1), vendored in `src/render/fonts/` with its licence. It is embedded as a data URI and allowed by CSP `font-src data:` only. No runtime dependencies were added.
 - Every finding has a `basis`: documented / fact / inferred / heuristic (`src/catalog.js`).
 - Zero runtime dependencies; Node >= 22. Dev-only browser checks use a local Chrome/Edge through `scripts/lib/cdp.js`.
-- Local git only. No remote, nothing pushed or published. The repo-local identity is set to the GitHub noreply address.
+- **Released v0.1.0 (2026-11-30):**
+  - GitHub (public): https://github.com/egemenozen1/ai-config-inspector
+  - npm: https://www.npmjs.com/package/ai-config-inspector (registry shasum `370490b1…0e0c`)
+  - Release: https://github.com/egemenozen1/ai-config-inspector/releases/tag/v0.1.0 (tag `v0.1.0` → `85b7279`)
+- Private vulnerability reporting is enabled. Repository topics and description are set. The repo-local identity is the GitHub noreply address.
 
 ## Verification (2026-11-30, Plan Check)
 - `npm test`: 43/43. Covers the earlier suites plus WCAG contrast of the new theme tokens, the ink button in both themes, and font embedding with its CSP and licence.
@@ -43,10 +47,17 @@ _Last updated: 2026-11-30 · version 0.1.0 (unreleased)_
 - Codex `approval_policy = "untrusted"`: now a warning, because the reference says it is no longer supported.
 - New rules: `hook-if-ignored`, `hook-once-ignored`, `context-large-import`, `mcp-cross-agent-drift`.
 
-## Release blockers / open items
-- Done (owner approved): both commits were rewritten to the repo-local GitHub noreply identity for author and committer. Reflog and global Git config were left untouched. The history and package audit is clean: no personal email, credentials, private paths or internal references.
-- Waiting: owner approval of the Plan Check visual result before any remote, push or npm publish.
-- Copyright holder stays "AI Config Inspector contributors" (owner decision). add `repository`/`homepage`/`bugs` to `package.json` once the GitHub repo exists.
-- `ai-config-inspector` is free on npm (checked 2026-11-30); the `aci` bin name does not collide with a package publish.
-- Create the GitHub repo, enable private vulnerability reporting, publish to npm. All of these need owner approval.
-- Candidates: SKILL.md and subagent frontmatter checks, Codex hooks and profiles, SARIF export.
+## Release verification (2026-11-30)
+- **CI** (`.github/workflows/ci.yml`), 11/11 green on `85b7279`:
+  - unit tests on ubuntu, windows and macos × Node 22/24, each also running the self-inspection and demo;
+  - headless browser checks on ubuntu and windows;
+  - a pack → install → run job.
+  - The macOS jobs were first cancelled by GitHub runner capacity (not acquired) and passed on rerun.
+- **npm:** published without a 2FA prompt. Installing `ai-config-inspector@0.1.0` into a clean folder works: `aci --version` prints 0.1.0. `aci demo` writes the report (13 errors · 40 warnings · 22 info). `npx ai-config-inspector@0.1.0 demo --format json` returns schema `ai-config-inspector/report@1`. The installed demo HTML renders 22 floors and 3 bridges with the embedded font, 0 console errors and 0 network requests.
+- **Audit:** history, identities and the 63-file package are clean (no personal email, credentials, private paths or internal references). The only bundled third-party asset is the Archivo font, under SIL OFL 1.1 with its licence file.
+
+## Open items / limitations
+- CI uses `actions/checkout@v4` and `actions/setup-node@v4`, which GitHub warns target the deprecated Node 20 runtime and forces onto Node 24. Bump them to current majors in a maintenance change.
+- macOS runners can queue or be cancelled under GitHub capacity limits; rerun if needed.
+- npm provenance is not enabled: v0.1.0 was published from a local machine. Consider trusted publishing from CI for later versions.
+- Product candidates (not in scope for 0.1.0): SKILL.md and subagent frontmatter checks, Codex hooks and profiles, SARIF export.
