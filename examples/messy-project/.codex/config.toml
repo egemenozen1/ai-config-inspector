@@ -1,0 +1,23 @@
+model = "gpt-5.5"
+modle = "gpt-5.5-mini"
+approval_policy = "never"
+sandbox_mode = "danger-full-access"
+model_provider = "acme-proxy"
+project_doc_max_bytes = 32768
+
+[sandbox_workspace_write]
+writable_roots = ["./generated"]
+network_acess = true
+
+[shell_environment_policy]
+inherit = "everything"
+
+[mcp_servers.docs]
+command = "npx"
+args = ["-y", "docs-mcp"]
+url = "https://docs.example.com/mcp"
+
+[mcp_servers.search]
+url = "https://search.example.com/mcp"
+bearer_token = "example-inline-token-not-real"
+startup_timeout_sec = "20"

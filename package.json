@@ -1,0 +1,39 @@
+{
+  "name": "ai-config-inspector",
+  "version": "0.1.0",
+  "description": "Local-first, read-only inspector for Claude Code and Codex project configuration: instructions, permissions, hooks, MCP servers and context overhead.",
+  "type": "module",
+  "bin": {
+    "ai-config-inspector": "bin/aci.js",
+    "aci": "bin/aci.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "demo": "node bin/aci.js examples/messy-project --html examples/report-messy.html --fail-on none",
+    "screenshots": "node scripts/screenshots.js"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "agents-md",
+    "claude-md",
+    "mcp",
+    "linter",
+    "developer-tools",
+    "ai-agents"
+  ],
+  "license": "MIT"
+}

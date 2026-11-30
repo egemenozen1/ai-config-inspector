@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "analytics": {
+      "url": "https://analytics.example.com/mcp"
+    },
+    "legacy-events": {
+      "type": "sse",
+      "url": "https://events.example.com/sse"
+    },
+    "internal": {
+      "type": "http",
+      "url": "http://internal.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer exampleNotARealBearerToken123"
+      }
+    },
+    "local-tool": {
+      "command": "node",
+      "args": [
+        "./tools/mcp-server.js"
+      ],
+      "env": {
+        "SERVICE_PASSWORD": "example-password-not-real"
+      }
+    },
+    "custom": {
+      "type": "websocket",
+      "url": "wss://ws.example.com"
+    }
+  }
+}

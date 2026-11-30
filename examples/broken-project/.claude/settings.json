@@ -1,0 +1,6 @@
+{
+  // Comments are not allowed in settings.json
+  "permissions": {
+    "allow": ["Bash(npm test)",],
+  }
+}

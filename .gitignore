@@ -1,0 +1,6 @@
+node_modules/
+ai-config-report.html
+examples/report*.html
+*.log
+.claude/settings.local.json
+.claude/launch.json

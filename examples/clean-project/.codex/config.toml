@@ -1,0 +1,11 @@
+# Project-scoped Codex settings (loaded only for trusted projects)
+model = "gpt-5.5"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
+
+[mcp_servers.docs]
+url = "https://mcp.example.com/docs"
+bearer_token_env_var = "DOCS_MCP_TOKEN"

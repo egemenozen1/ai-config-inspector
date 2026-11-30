@@ -1,0 +1,219 @@
+# Acme Monorepo — Claude instructions
+
+@docs/architecture.md
+@docs/missing-onboarding.md
+@types/node is used for typings.
+
+See [Setup guide](docs/setup.md) and the legacy router in `src/legacy/old-router.ts`.
+
+## Tooling
+- Use pnpm for all package scripts.
+- Indent with 4 spaces.
+- Always write unit tests for new API endpoints.
+- Run the full test suite before every commit to the main branch.
+
+## Deployment
+- Deploy with `scripts/deploy.sh` after review.
+- DEPLOY_TOKEN=exampleOnlyNotRealToken42 (temporary, remove later)
+
+## Guidelines
+- Guideline 1: keep logging code in its own module and document edge case #1 in the module header.
+- Guideline 2: keep naming code in its own module and document edge case #2 in the module header.
+- Guideline 3: keep database access code in its own module and document edge case #3 in the module header.
+- Guideline 4: keep caching code in its own module and document edge case #4 in the module header.
+- Guideline 5: keep HTTP clients code in its own module and document edge case #5 in the module header.
+- Guideline 6: keep feature flags code in its own module and document edge case #6 in the module header.
+- Guideline 7: keep date handling code in its own module and document edge case #7 in the module header.
+- Guideline 8: keep validation code in its own module and document edge case #8 in the module header.
+- Guideline 9: keep pagination code in its own module and document edge case #9 in the module header.
+- Guideline 10: keep retries code in its own module and document edge case #10 in the module header.
+- Guideline 11: keep metrics code in its own module and document edge case #11 in the module header.
+- Guideline 12: keep background jobs code in its own module and document edge case #12 in the module header.
+- Guideline 13: keep file uploads code in its own module and document edge case #13 in the module header.
+- Guideline 14: keep localization code in its own module and document edge case #14 in the module header.
+- Guideline 15: keep accessibility code in its own module and document edge case #15 in the module header.
+- Guideline 16: keep configuration code in its own module and document edge case #16 in the module header.
+- Guideline 17: keep dependency updates code in its own module and document edge case #17 in the module header.
+- Guideline 18: keep code review code in its own module and document edge case #18 in the module header.
+- Guideline 19: keep migrations code in its own module and document edge case #19 in the module header.
+- Guideline 20: keep error handling code in its own module and document edge case #20 in the module header.
+- Guideline 21: keep logging code in its own module and document edge case #21 in the module header.
+- Guideline 22: keep naming code in its own module and document edge case #22 in the module header.
+- Guideline 23: keep database access code in its own module and document edge case #23 in the module header.
+- Guideline 24: keep caching code in its own module and document edge case #24 in the module header.
+- Guideline 25: keep HTTP clients code in its own module and document edge case #25 in the module header.
+- Guideline 26: keep feature flags code in its own module and document edge case #26 in the module header.
+- Guideline 27: keep date handling code in its own module and document edge case #27 in the module header.
+- Guideline 28: keep validation code in its own module and document edge case #28 in the module header.
+- Guideline 29: keep pagination code in its own module and document edge case #29 in the module header.
+- Guideline 30: keep retries code in its own module and document edge case #30 in the module header.
+- Guideline 31: keep metrics code in its own module and document edge case #31 in the module header.
+- Guideline 32: keep background jobs code in its own module and document edge case #32 in the module header.
+- Guideline 33: keep file uploads code in its own module and document edge case #33 in the module header.
+- Guideline 34: keep localization code in its own module and document edge case #34 in the module header.
+- Guideline 35: keep accessibility code in its own module and document edge case #35 in the module header.
+- Guideline 36: keep configuration code in its own module and document edge case #36 in the module header.
+- Guideline 37: keep dependency updates code in its own module and document edge case #37 in the module header.
+- Guideline 38: keep code review code in its own module and document edge case #38 in the module header.
+- Guideline 39: keep migrations code in its own module and document edge case #39 in the module header.
+- Guideline 40: keep error handling code in its own module and document edge case #40 in the module header.
+- Guideline 41: keep logging code in its own module and document edge case #41 in the module header.
+- Guideline 42: keep naming code in its own module and document edge case #42 in the module header.
+- Guideline 43: keep database access code in its own module and document edge case #43 in the module header.
+- Guideline 44: keep caching code in its own module and document edge case #44 in the module header.
+- Guideline 45: keep HTTP clients code in its own module and document edge case #45 in the module header.
+- Guideline 46: keep feature flags code in its own module and document edge case #46 in the module header.
+- Guideline 47: keep date handling code in its own module and document edge case #47 in the module header.
+- Guideline 48: keep validation code in its own module and document edge case #48 in the module header.
+- Guideline 49: keep pagination code in its own module and document edge case #49 in the module header.
+- Guideline 50: keep retries code in its own module and document edge case #50 in the module header.
+- Guideline 51: keep metrics code in its own module and document edge case #51 in the module header.
+- Guideline 52: keep background jobs code in its own module and document edge case #52 in the module header.
+- Guideline 53: keep file uploads code in its own module and document edge case #53 in the module header.
+- Guideline 54: keep localization code in its own module and document edge case #54 in the module header.
+- Guideline 55: keep accessibility code in its own module and document edge case #55 in the module header.
+- Guideline 56: keep configuration code in its own module and document edge case #56 in the module header.
+- Guideline 57: keep dependency updates code in its own module and document edge case #57 in the module header.
+- Guideline 58: keep code review code in its own module and document edge case #58 in the module header.
+- Guideline 59: keep migrations code in its own module and document edge case #59 in the module header.
+- Guideline 60: keep error handling code in its own module and document edge case #60 in the module header.
+- Guideline 61: keep logging code in its own module and document edge case #61 in the module header.
+- Guideline 62: keep naming code in its own module and document edge case #62 in the module header.
+- Guideline 63: keep database access code in its own module and document edge case #63 in the module header.
+- Guideline 64: keep caching code in its own module and document edge case #64 in the module header.
+- Guideline 65: keep HTTP clients code in its own module and document edge case #65 in the module header.
+- Guideline 66: keep feature flags code in its own module and document edge case #66 in the module header.
+- Guideline 67: keep date handling code in its own module and document edge case #67 in the module header.
+- Guideline 68: keep validation code in its own module and document edge case #68 in the module header.
+- Guideline 69: keep pagination code in its own module and document edge case #69 in the module header.
+- Guideline 70: keep retries code in its own module and document edge case #70 in the module header.
+- Guideline 71: keep metrics code in its own module and document edge case #71 in the module header.
+- Guideline 72: keep background jobs code in its own module and document edge case #72 in the module header.
+- Guideline 73: keep file uploads code in its own module and document edge case #73 in the module header.
+- Guideline 74: keep localization code in its own module and document edge case #74 in the module header.
+- Guideline 75: keep accessibility code in its own module and document edge case #75 in the module header.
+- Guideline 76: keep configuration code in its own module and document edge case #76 in the module header.
+- Guideline 77: keep dependency updates code in its own module and document edge case #77 in the module header.
+- Guideline 78: keep code review code in its own module and document edge case #78 in the module header.
+- Guideline 79: keep migrations code in its own module and document edge case #79 in the module header.
+- Guideline 80: keep error handling code in its own module and document edge case #80 in the module header.
+- Guideline 81: keep logging code in its own module and document edge case #81 in the module header.
+- Guideline 82: keep naming code in its own module and document edge case #82 in the module header.
+- Guideline 83: keep database access code in its own module and document edge case #83 in the module header.
+- Guideline 84: keep caching code in its own module and document edge case #84 in the module header.
+- Guideline 85: keep HTTP clients code in its own module and document edge case #85 in the module header.
+- Guideline 86: keep feature flags code in its own module and document edge case #86 in the module header.
+- Guideline 87: keep date handling code in its own module and document edge case #87 in the module header.
+- Guideline 88: keep validation code in its own module and document edge case #88 in the module header.
+- Guideline 89: keep pagination code in its own module and document edge case #89 in the module header.
+- Guideline 90: keep retries code in its own module and document edge case #90 in the module header.
+- Guideline 91: keep metrics code in its own module and document edge case #91 in the module header.
+- Guideline 92: keep background jobs code in its own module and document edge case #92 in the module header.
+- Guideline 93: keep file uploads code in its own module and document edge case #93 in the module header.
+- Guideline 94: keep localization code in its own module and document edge case #94 in the module header.
+- Guideline 95: keep accessibility code in its own module and document edge case #95 in the module header.
+- Guideline 96: keep configuration code in its own module and document edge case #96 in the module header.
+- Guideline 97: keep dependency updates code in its own module and document edge case #97 in the module header.
+- Guideline 98: keep code review code in its own module and document edge case #98 in the module header.
+- Guideline 99: keep migrations code in its own module and document edge case #99 in the module header.
+- Guideline 100: keep error handling code in its own module and document edge case #100 in the module header.
+- Guideline 101: keep logging code in its own module and document edge case #101 in the module header.
+- Guideline 102: keep naming code in its own module and document edge case #102 in the module header.
+- Guideline 103: keep database access code in its own module and document edge case #103 in the module header.
+- Guideline 104: keep caching code in its own module and document edge case #104 in the module header.
+- Guideline 105: keep HTTP clients code in its own module and document edge case #105 in the module header.
+- Guideline 106: keep feature flags code in its own module and document edge case #106 in the module header.
+- Guideline 107: keep date handling code in its own module and document edge case #107 in the module header.
+- Guideline 108: keep validation code in its own module and document edge case #108 in the module header.
+- Guideline 109: keep pagination code in its own module and document edge case #109 in the module header.
+- Guideline 110: keep retries code in its own module and document edge case #110 in the module header.
+- Guideline 111: keep metrics code in its own module and document edge case #111 in the module header.
+- Guideline 112: keep background jobs code in its own module and document edge case #112 in the module header.
+- Guideline 113: keep file uploads code in its own module and document edge case #113 in the module header.
+- Guideline 114: keep localization code in its own module and document edge case #114 in the module header.
+- Guideline 115: keep accessibility code in its own module and document edge case #115 in the module header.
+- Guideline 116: keep configuration code in its own module and document edge case #116 in the module header.
+- Guideline 117: keep dependency updates code in its own module and document edge case #117 in the module header.
+- Guideline 118: keep code review code in its own module and document edge case #118 in the module header.
+- Guideline 119: keep migrations code in its own module and document edge case #119 in the module header.
+- Guideline 120: keep error handling code in its own module and document edge case #120 in the module header.
+- Guideline 121: keep logging code in its own module and document edge case #121 in the module header.
+- Guideline 122: keep naming code in its own module and document edge case #122 in the module header.
+- Guideline 123: keep database access code in its own module and document edge case #123 in the module header.
+- Guideline 124: keep caching code in its own module and document edge case #124 in the module header.
+- Guideline 125: keep HTTP clients code in its own module and document edge case #125 in the module header.
+- Guideline 126: keep feature flags code in its own module and document edge case #126 in the module header.
+- Guideline 127: keep date handling code in its own module and document edge case #127 in the module header.
+- Guideline 128: keep validation code in its own module and document edge case #128 in the module header.
+- Guideline 129: keep pagination code in its own module and document edge case #129 in the module header.
+- Guideline 130: keep retries code in its own module and document edge case #130 in the module header.
+- Guideline 131: keep metrics code in its own module and document edge case #131 in the module header.
+- Guideline 132: keep background jobs code in its own module and document edge case #132 in the module header.
+- Guideline 133: keep file uploads code in its own module and document edge case #133 in the module header.
+- Guideline 134: keep localization code in its own module and document edge case #134 in the module header.
+- Guideline 135: keep accessibility code in its own module and document edge case #135 in the module header.
+- Guideline 136: keep configuration code in its own module and document edge case #136 in the module header.
+- Guideline 137: keep dependency updates code in its own module and document edge case #137 in the module header.
+- Guideline 138: keep code review code in its own module and document edge case #138 in the module header.
+- Guideline 139: keep migrations code in its own module and document edge case #139 in the module header.
+- Guideline 140: keep error handling code in its own module and document edge case #140 in the module header.
+- Guideline 141: keep logging code in its own module and document edge case #141 in the module header.
+- Guideline 142: keep naming code in its own module and document edge case #142 in the module header.
+- Guideline 143: keep database access code in its own module and document edge case #143 in the module header.
+- Guideline 144: keep caching code in its own module and document edge case #144 in the module header.
+- Guideline 145: keep HTTP clients code in its own module and document edge case #145 in the module header.
+- Guideline 146: keep feature flags code in its own module and document edge case #146 in the module header.
+- Guideline 147: keep date handling code in its own module and document edge case #147 in the module header.
+- Guideline 148: keep validation code in its own module and document edge case #148 in the module header.
+- Guideline 149: keep pagination code in its own module and document edge case #149 in the module header.
+- Guideline 150: keep retries code in its own module and document edge case #150 in the module header.
+- Guideline 151: keep metrics code in its own module and document edge case #151 in the module header.
+- Guideline 152: keep background jobs code in its own module and document edge case #152 in the module header.
+- Guideline 153: keep file uploads code in its own module and document edge case #153 in the module header.
+- Guideline 154: keep localization code in its own module and document edge case #154 in the module header.
+- Guideline 155: keep accessibility code in its own module and document edge case #155 in the module header.
+- Guideline 156: keep configuration code in its own module and document edge case #156 in the module header.
+- Guideline 157: keep dependency updates code in its own module and document edge case #157 in the module header.
+- Guideline 158: keep code review code in its own module and document edge case #158 in the module header.
+- Guideline 159: keep migrations code in its own module and document edge case #159 in the module header.
+- Guideline 160: keep error handling code in its own module and document edge case #160 in the module header.
+- Guideline 161: keep logging code in its own module and document edge case #161 in the module header.
+- Guideline 162: keep naming code in its own module and document edge case #162 in the module header.
+- Guideline 163: keep database access code in its own module and document edge case #163 in the module header.
+- Guideline 164: keep caching code in its own module and document edge case #164 in the module header.
+- Guideline 165: keep HTTP clients code in its own module and document edge case #165 in the module header.
+- Guideline 166: keep feature flags code in its own module and document edge case #166 in the module header.
+- Guideline 167: keep date handling code in its own module and document edge case #167 in the module header.
+- Guideline 168: keep validation code in its own module and document edge case #168 in the module header.
+- Guideline 169: keep pagination code in its own module and document edge case #169 in the module header.
+- Guideline 170: keep retries code in its own module and document edge case #170 in the module header.
+- Guideline 171: keep metrics code in its own module and document edge case #171 in the module header.
+- Guideline 172: keep background jobs code in its own module and document edge case #172 in the module header.
+- Guideline 173: keep file uploads code in its own module and document edge case #173 in the module header.
+- Guideline 174: keep localization code in its own module and document edge case #174 in the module header.
+- Guideline 175: keep accessibility code in its own module and document edge case #175 in the module header.
+- Guideline 176: keep configuration code in its own module and document edge case #176 in the module header.
+- Guideline 177: keep dependency updates code in its own module and document edge case #177 in the module header.
+- Guideline 178: keep code review code in its own module and document edge case #178 in the module header.
+- Guideline 179: keep migrations code in its own module and document edge case #179 in the module header.
+- Guideline 180: keep error handling code in its own module and document edge case #180 in the module header.
+- Guideline 181: keep logging code in its own module and document edge case #181 in the module header.
+- Guideline 182: keep naming code in its own module and document edge case #182 in the module header.
+- Guideline 183: keep database access code in its own module and document edge case #183 in the module header.
+- Guideline 184: keep caching code in its own module and document edge case #184 in the module header.
+- Guideline 185: keep HTTP clients code in its own module and document edge case #185 in the module header.
+- Guideline 186: keep feature flags code in its own module and document edge case #186 in the module header.
+- Guideline 187: keep date handling code in its own module and document edge case #187 in the module header.
+- Guideline 188: keep validation code in its own module and document edge case #188 in the module header.
+- Guideline 189: keep pagination code in its own module and document edge case #189 in the module header.
+- Guideline 190: keep retries code in its own module and document edge case #190 in the module header.
+- Guideline 191: keep metrics code in its own module and document edge case #191 in the module header.
+- Guideline 192: keep background jobs code in its own module and document edge case #192 in the module header.
+- Guideline 193: keep file uploads code in its own module and document edge case #193 in the module header.
+- Guideline 194: keep localization code in its own module and document edge case #194 in the module header.
+- Guideline 195: keep accessibility code in its own module and document edge case #195 in the module header.
+- Guideline 196: keep configuration code in its own module and document edge case #196 in the module header.
+- Guideline 197: keep dependency updates code in its own module and document edge case #197 in the module header.
+- Guideline 198: keep code review code in its own module and document edge case #198 in the module header.
+- Guideline 199: keep migrations code in its own module and document edge case #199 in the module header.
+- Guideline 200: keep error handling code in its own module and document edge case #200 in the module header.
