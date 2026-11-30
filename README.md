@@ -13,6 +13,12 @@ Broken imports, permission rules that never match, hooks that never fire, AGENTS
 
 <p align="center">Local-first · read-only · zero dependencies · zero telemetry · MIT</p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/ai-config-inspector"><img alt="npm" src="https://img.shields.io/npm/v/ai-config-inspector"></a>
+  <a href="https://github.com/egemenozen1/ai-config-inspector/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/egemenozen1/ai-config-inspector/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+</p>
+
 ---
 
 ## Quick start
@@ -28,9 +34,7 @@ npx ai-config-inspector
 npx ai-config-inspector --html --open
 ```
 
-Requires Node.js ≥ 22. No account, API key or network access is needed, and nothing in your project is modified.
-
-> Until the package is published to npm, run it from a clone: `node bin/aci.js demo`.
+Requires Node.js ≥ 22. No account, API key or network access is needed (beyond `npx` downloading the package), and nothing in your project is modified.
 
 ## Why
 
@@ -122,7 +126,7 @@ Exit codes
 - **Offline report.** A hash-pinned CSP (`default-src 'none'`, `connect-src 'none'`) prevents any network request; the only font is embedded. Configuration content is rendered as text only, never as HTML.
 - **No telemetry** of any kind.
 
-Found a leak or a redaction bypass? See [SECURITY.md](SECURITY.md).
+Found a leak or a redaction bypass? Report it privately via [GitHub security advisories](https://github.com/egemenozen1/ai-config-inspector/security/advisories/new); see [SECURITY.md](SECURITY.md).
 
 ## How the hierarchy is modelled
 

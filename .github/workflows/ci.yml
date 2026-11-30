@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests · ${{ matrix.os }} · Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: Self-inspection (no findings in this repository)
+        run: node bin/aci.js . --ignore examples --ignore test --ignore docs --fail-on info
+      - name: Demo report renders
+        run: node bin/aci.js demo --no-open --html demo-report.html
+
+  browser:
+    name: Browser checks · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Headless Chrome UI checks (views, interactions, downloads, a11y, CSP, mobile)
+        run: node scripts/ui-check.js --no-shots
+
+  package:
+    name: Package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pack and run the packed CLI
+        shell: bash
+        run: |
+          npm pack
+          mkdir -p /tmp/aci-install && cd /tmp/aci-install
+          npm init -y >/dev/null
+          npm install "$GITHUB_WORKSPACE"/ai-config-inspector-*.tgz
+          npx aci demo --no-open --html report.html
+          test -s report.html

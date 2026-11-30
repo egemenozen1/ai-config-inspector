@@ -2,6 +2,30 @@
   "name": "ai-config-inspector",
   "version": "0.1.0",
   "description": "Local-first, read-only inspector for Claude Code and Codex project configuration: instructions, permissions, hooks, MCP servers and context overhead.",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "agents-md",
+    "claude-md",
+    "mcp",
+    "linter",
+    "developer-tools",
+    "ai-agents",
+    "configuration",
+    "security",
+    "cli",
+    "openai-codex"
+  ],
+  "homepage": "https://github.com/egemenozen1/ai-config-inspector#readme",
+  "bugs": {
+    "url": "https://github.com/egemenozen1/ai-config-inspector/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/egemenozen1/ai-config-inspector.git"
+  },
+  "license": "MIT",
+  "author": "AI Config Inspector contributors",
   "type": "module",
   "bin": {
     "ai-config-inspector": "bin/aci.js",
@@ -30,16 +54,5 @@
     "screenshots": "node scripts/ui-check.js",
     "examples": "node scripts/generate-examples.js",
     "rules": "node scripts/rules-doc.js"
-  },
-  "keywords": [
-    "claude-code",
-    "codex",
-    "agents-md",
-    "claude-md",
-    "mcp",
-    "linter",
-    "developer-tools",
-    "ai-agents"
-  ],
-  "license": "MIT"
+  }
 }
