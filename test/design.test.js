@@ -24,20 +24,30 @@ const light = { ...dark, ...tokens(":root[data-theme='light']") };
 
 for (const [name, t] of [['dark', dark], ['light', light]]) {
   test(`${name} theme: text tokens meet 4.5:1 on every surface`, () => {
-    for (const fg of ['text', 'muted', 'faint', 'accent-text', 'error', 'warning', 'info', 'heur'])
-      for (const bg of ['bg', 'panel', 'panel-2', 'panel-3']) {
+    for (const fg of ['ink', 'ink-2', 'ink-3', 'red', 'amber', 'cyan'])
+      for (const bg of ['paper', 'sheet', 'well', 'wash']) {
         const r = ratio(t[fg], t[bg]);
         assert.ok(r >= 4.5, `--${fg} on --${bg}: ${r.toFixed(2)}:1`);
       }
   });
   test(`${name} theme: graphics meet 3:1 against their track`, () => {
-    for (const fg of ['accent-strong', 'error', 'warning', 'info']) {
+    for (const fg of ['red', 'amber', 'cyan', 'ink-2']) {
       const r = ratio(t[fg], t.track);
       assert.ok(r >= 3, `--${fg} on --track: ${r.toFixed(2)}:1`);
     }
   });
 }
 
-test('primary action: dark ink on lime fill meets 4.5:1', () => {
-  assert.ok(ratio(dark['accent-ink'], dark.accent) >= 4.5);
+for (const [name, t] of [['dark', dark], ['light', light]])
+  test(`${name} theme: primary (ink) button text meets 4.5:1`, () => {
+    assert.ok(ratio(t['btn-ink'], t.btn) >= 4.5);
+  });
+
+test('report embeds its font and allows it via font-src data: only', async () => {
+  const { renderHtml } = await import('../src/render/html.js');
+  const { inspect } = await import('../src/inspect.js');
+  const html = renderHtml(inspect(path.join(ROOT, 'examples', 'clean-project')));
+  assert.ok(html.includes("@font-face{font-family:'Archivo ACI';src:url(data:font/woff2;base64,"), 'font embedded as a data URI');
+  assert.match(html, /font-src data:/);
+  assert.ok(fs.existsSync(path.join(ROOT, 'src', 'render', 'fonts', 'OFL-Archivo.txt')), 'font licence ships with the font');
 });

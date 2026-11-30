@@ -71,6 +71,8 @@ export async function launch() {
       if (msg.method === 'Network.requestWillBeSent') requests.push(msg.params.request.url);
     });
     await s('Page.enable');
+    // A background target gets no animation frames; bring it to front so motion settles before screenshots.
+    await s('Page.bringToFront');
     await s('Runtime.enable');
     await s('Log.enable');
     await s('Network.enable');

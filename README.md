@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/overview.png" alt="AI Config Inspector report: configuration health, signal by area, context budget and Claude Code vs Codex comparison" width="100%">
+  <img src="docs/screenshots/overview.png" alt="AI Config Inspector report: verdict, fix-first list and an elevation drawing of what Claude Code and Codex load, with cross-agent bridges" width="100%">
 </p>
 
 <h1 align="center">AI Config Inspector</h1>
@@ -37,26 +37,28 @@ Requires Node.js ≥ 22. No account, API key or network access is needed, and no
 Agent configuration fails silently. A `Write(src/**)` rule never matches, a `PreToolUSE` hook never fires, and a 40 KiB AGENTS.md is quietly truncated. Claude Code also ignores your AGENTS.md when a CLAUDE.md exists. Several linters exist; this one optimizes for **trust and clarity** rather than rule count:
 
 - **Every finding states how it was determined.** *Documented* means checked against an official doc statement. *File fact* covers syntax, a missing path or a duplicate. *Inferred* means effective behaviour derived from documented semantics and your files. *Heuristic* means a pattern that may be intentional. Legitimate capabilities aren't flagged as security problems without evidence.
-- **It shows what each agent really loads**: Claude Code's CLAUDE.md → `@import` tree (four-hop limit, conditional rules, on-demand subdirectories) and Codex's root-to-cwd AGENTS.md chain against `project_doc_max_bytes`.
+- **It shows what each agent really loads**, drawn as an elevation: each agent is a building whose floors are the files it loads (height ∝ size), with settings and MCP below ground. Claude Code's CLAUDE.md → `@import` tree (four-hop limit, conditional rules, on-demand subdirectories) and Codex's root-to-cwd AGENTS.md chains, with `project_doc_max_bytes` as a height limit.
 - **It understands precedence.** Permission rules are shown in deny → ask → allow lanes, with shadowed, conflicting and ineffective rules explained. You can test any tool call against your rules.
 - **It surfaces cross-agent drift.** Claude Code and Codex are compared side by side: conflicting instructions, duplicated guidance, MCP servers that differ, and AGENTS.md not being read.
 - **It is a report you can share safely**: one offline HTML file whose Content-Security-Policy forbids all network access, plus sanitized JSON and Markdown exports.
 
 ## The report
 
+The report is drawn like an engineering sheet under review: numbered sheets, a title block, line types for how a finding was determined, and a red pen for what is wrong. Rationale: [docs/design](docs/design/README.md).
+
 | | |
 |---|---|
 | ![Findings with evidence and recommended fix](docs/screenshots/findings.png) | ![Instruction hierarchy for Claude Code and Codex](docs/screenshots/instructions.png) |
-| **Findings.** Master–detail view with sanitized evidence, the recommended fix, why it matters, how it was determined, and related findings. Keyboard: <kbd>j</kbd>/<kbd>k</kbd>, <kbd>/</kbd> for the command palette. | **Instructions.** Interactive import trees with per-file token weight and load status, plus Codex's byte budget per directory chain. |
+| **Redline schedule.** Every finding with an evidence sheet: observation, sanitized evidence with the offending line marked, next action, why it matters, certainty and related findings. Keyboard: <kbd>j</kbd>/<kbd>k</kbd>, <kbd>/</kbd> for the command palette. | **Load order.** Interactive import trees with load-order numbers, per-file token weight and status, plus Codex byte rulers per directory chain. |
 | ![Permission precedence lanes and tool-call tester](docs/screenshots/permissions.png) | ![Configuration map](docs/screenshots/map.png) |
-| **Permissions.** Type `Bash(git push origin main)` and see which rule decides it and why. Lanes show shadowed and ineffective rules. | **Config map.** Files, imports, Codex chains, MCP servers and approvals as one graph. Select a node to trace its relationships. |
+| **Section A–A.** Type `Bash(git push origin main)`: a probe drops through the deny, ask and allow layers to the rule that decides it. Shadowed and ineffective rules are marked. | **Plan view.** Files, imports, Codex chains, MCP servers and approvals as one plan. Select a node to trace its relationships. |
 
 <p>
-<img src="docs/screenshots/overview-light.png" alt="Light theme" width="66%">
+<img src="docs/screenshots/overview-light.png" alt="Vellum (light) theme" width="66%">
 <img src="docs/screenshots/mobile-finding.png" alt="Mobile finding detail" width="31%">
 </p>
 
-Dark and light themes, a responsive layout down to phones, full keyboard operation, and reduced-motion support.
+Two themes, *Cyanotype* (dark) and *Vellum* (light), a layout that stacks down to phones, full keyboard operation, and reduced-motion support.
 
 ## What it checks
 
@@ -117,7 +119,7 @@ Exit codes
 - **Read-only.** The inspector only reads files. It never edits configuration or changes permissions, and it writes only the report files you ask for. The test suite checks this by hashing every file before and after a run.
 - **Scope.** Only the target directory is read by default. `~/.claude` and `~/.codex` are inspected only with `--include-user`. The walk never follows directory symlinks.
 - **Redaction at ingest.** Values of `env`, `headers`, `http_headers` and `shell_environment_policy.set`, and of any sensitive-looking key, are masked in the evidence. A second pass redacts token formats (Anthropic, OpenAI, GitHub, GitLab, Slack, AWS, Google, Stripe, npm, JWT, private keys), bearer and basic credentials, URL credentials and query secrets, emails and home-directory paths. Environment-variable *references* such as `${GITHUB_TOKEN}` stay visible.
-- **Offline report.** A hash-pinned CSP (`default-src 'none'`, `connect-src 'none'`) prevents any network request. Configuration content is rendered as text only, never as HTML.
+- **Offline report.** A hash-pinned CSP (`default-src 'none'`, `connect-src 'none'`) prevents any network request; the only font is embedded. Configuration content is rendered as text only, never as HTML.
 - **No telemetry** of any kind.
 
 Found a leak or a redaction bypass? See [SECURITY.md](SECURITY.md).
@@ -152,4 +154,4 @@ The design rationale (three explored directions, palette, accessibility targets)
 
 ## License
 
-[MIT](LICENSE). Free to use, modify and distribute.
+[MIT](LICENSE). Free to use, modify and distribute. The embedded Archivo font is licensed under the [SIL Open Font License 1.1](src/render/fonts/OFL-Archivo.txt).

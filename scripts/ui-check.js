@@ -57,6 +57,19 @@ try {
     if (shots && shot) await p.screenshot(path.join(outDir, shot));
   }
 
+  // Elevation (signature drawing): floors, cross-agent bridges, datum and limit line
+  await p.goto(`${messy}?theme=dark#/overview`, 1500);
+  const elev = await p.eval(`({ floors: document.querySelectorAll('.elev .floor').length, bridges: document.querySelectorAll('.bridges path.bridge').length, tags: document.querySelectorAll('.bridge-tag').length, limit: !!document.querySelector('.tower.codex .limit'), over: document.querySelectorAll('.tower.codex .over').length })`);
+  check('elevation draws both agents with floors and the Codex limit', elev.floors >= 15 && elev.limit && elev.over > 0, JSON.stringify(elev));
+  check('cross-agent bridges connect the towers', elev.bridges === 3 && elev.tags === 3, `${elev.bridges} bridges`);
+  const bridgeOk = await p.eval(`(() => { const pth = document.querySelector('.bridges path.bridge'); const b = pth.getBBox(); return b.width > 40; })()`);
+  check('bridges span the gap between towers', bridgeOk);
+  check('embedded font is loaded (no system fallback)', await p.eval(`document.fonts.check("16px 'Archivo ACI'")`));
+  await p.eval(`document.querySelector('.bridge-tag').click()`);
+  await new Promise((r) => setTimeout(r, 300));
+  check('bridge opens the cross-agent findings', (await p.eval('location.hash')).includes('agent=shared'));
+  check('title block names the current sheet', (await p.eval(`document.getElementById('titleblock').textContent`)).includes('02 / 07') && !!(await p.eval(`document.getElementById('titleblock').textContent`)));
+
   // Findings interactions
   await p.goto(`${messy}?theme=dark#/findings`, 600);
   const total = await p.eval(`document.querySelectorAll('.frow').length`);
@@ -75,6 +88,9 @@ try {
   const dec = await p.eval(`document.querySelector('.verdict-box .dec').textContent`);
   check('permission tester explains deny precedence', dec === 'Denied', dec);
   check('matched rule is highlighted in the lanes', await p.eval(`!!document.querySelector('.rule.lit')`));
+  await new Promise((r) => setTimeout(r, 700));
+  const probe = await p.eval(`(() => { const t = document.querySelector('.probe .tip'); const lit = document.querySelector('.rule.lit').getBoundingClientRect(); const tr = t.getBoundingClientRect(); return { on: document.querySelector('.probe').classList.contains('on'), deny: t.classList.contains('deny'), dy: Math.abs((tr.top + tr.height / 2) - (lit.top + lit.height / 2)) }; })()`);
+  check('probe drops to the deciding rule', probe.on && probe.deny && probe.dy < 4, JSON.stringify(probe));
   if (shots) await p.screenshot(path.join(outDir, 'permissions.png'));
 
   // Map focus
@@ -119,6 +135,12 @@ try {
   check('no network requests beyond the file itself', external.length === 0, external.slice(0, 3).join(', '));
   const errors = p.console.filter((c) => /error|exception/i.test(c.type));
   check('no console errors or CSP violations', errors.length === 0, errors.slice(0, 2).map((e) => e.text).join(' | '));
+  // Theme toggle
+  await p.goto(`${messy}?theme=dark#/overview`, 400);
+  await p.eval(`document.getElementById('theme').click()`);
+  await new Promise((r) => setTimeout(r, 300));
+  check('theme toggle switches to Vellum (light)', (await p.eval('document.documentElement.dataset.theme')) === 'light');
+  await p.eval(`localStorage.removeItem('aci-theme')`);
   await p.close();
 
   // ── Light theme ──
@@ -138,11 +160,12 @@ try {
     check(`mobile layout · ${v}`, issues.length === 0, issues.slice(0, 3).join('; '));
     if (shots && v === 'overview') await m.screenshot(path.join(outDir, 'mobile-overview.png'));
   }
-  await m.eval(`document.querySelector('.frow') || null`);
+  await m.goto(`${messy}?theme=dark#/overview`, 900);
+  check('mobile: elevation stacks towers and lists cross-agent links', await m.eval(`getComputedStyle(document.querySelector('.bridges')).display === 'none' && document.querySelectorAll('.links li').length === 3 && document.querySelector('.tower.codex').getBoundingClientRect().top > document.querySelector('.tower.claude').getBoundingClientRect().bottom`));
   await m.goto(`${messy}?theme=dark#/findings`, 600);
   await m.eval(`document.querySelectorAll('.frow')[0].click()`);
   await new Promise((r) => setTimeout(r, 400));
-  check('mobile: finding opens as a full-screen sheet', await m.eval(`document.getElementById('detail').classList.contains('open')`));
+  check('mobile: finding opens as a full-screen sheet', await m.eval(`(() => { const d = document.getElementById('detail'); const r = d.getBoundingClientRect(); return d.classList.contains('open') && r.top <= 1 && r.height >= innerHeight - 1 && !!d.querySelector('h2')?.textContent; })()`));
   if (shots) await m.screenshot(path.join(outDir, 'mobile-finding.png'));
   await m.close();
 

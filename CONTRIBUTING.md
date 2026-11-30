@@ -4,7 +4,7 @@ Thanks for helping make AI agent configuration less mysterious. This project sta
 
 ## Ground rules
 
-1. **No new runtime dependencies.** Node.js built-ins only. Dev tooling must also be optional.
+1. **No new runtime dependencies.** Node.js built-ins only. Dev tooling must also be optional. Static assets (such as the embedded font) must be freely licensed, vendored with their licence and embedded so the report stays offline.
 2. **Read-only, always.** Checks may read files and stat paths; they must never write, execute or fetch anything.
 3. **Never leak values.** Anything that reaches a report passes through `src/util/redact.js`. If you add a new place where config values are displayed, sanitize them with `safeCommand`, `safeUrl` or `maskValue`, and extend `test/privacy.test.js`.
 4. **Evidence over opinion.** A rule is `verified` only if it checks documented behaviour or a file fact deterministically. Everything else is `heuristic`. Don't flag a legitimate capability as a security problem without a concrete risk, and cite the documentation in the rule's `docs` field.
@@ -20,7 +20,7 @@ src/context.js              File loading, masking, finding collector
 src/catalog.js              Rule catalog (id, severity, confidence, docs)
 src/parsers/                Position-tracking JSON and TOML parsers
 src/checks/                 claude-settings (settings, permissions, hooks), mcp, codex, instructions, markdown
-src/render/                 text, markdown, html (+ report.css, report.client.js)
+src/render/                 text, markdown, html (+ report.css, report.client.js, fonts/ with its OFL licence)
 src/permission-match.js     Permission decision simulator (shared by tests and the HTML report)
 scripts/ui-check.js         Headless-browser UI verification and screenshots (dev only, uses scripts/lib/cdp.js)
 src/util/                   redaction and text helpers
