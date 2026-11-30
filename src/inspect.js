@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { walk, classify } from './discover.js';
 import { Context, loadFile } from './context.js';
-import { CATEGORIES, RULES } from './catalog.js';
+import { BASIS, CATEGORIES, RULES } from './catalog.js';
 import { checkClaudeSettings, analyzePermissions, hookRows } from './checks/claude-settings.js';
 import { checkMcpJson } from './checks/mcp.js';
 import { checkCodexConfig, codexSummary } from './checks/codex.js';
@@ -111,6 +111,26 @@ export function inspect(root, options = {}) {
     ctx.add('internal-error', { message: `Instruction analysis failed: ${e.message}` });
   }
 
+  // Cross-agent MCP matrix: same server name configured for both agents.
+  const mcpMatrix = {};
+  for (const m of mcpRows) {
+    const e = (mcpMatrix[m.name] ||= { name: m.name, claude: null, codex: null, drift: false });
+    e[m.agent] = { transport: m.transport, target: m.target, source: m.source, line: m.line, status: m.status };
+  }
+  const norm = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\/+$/, '').toLowerCase();
+  for (const e of Object.values(mcpMatrix)) {
+    if (!e.claude || !e.codex || !e.claude.target || !e.codex.target) continue;
+    if (norm(e.claude.target) === norm(e.codex.target)) continue;
+    e.drift = true;
+    const file = ctx.files.find((f) => f.rel === e.codex.source);
+    ctx.add('mcp-cross-agent-drift', {
+      file, line: e.codex.line, agent: 'shared',
+      message: `"${e.name}" runs ${e.codex.target} for Codex but ${e.claude.target} for Claude Code.`,
+      suggestion: 'Point both agents at the same server, or give the servers different names.',
+      related: [{ file: e.claude.source, line: e.claude.line }],
+    });
+  }
+
   // Sort findings: severity, then file, then line.
   const findings = ctx.findings.sort(
     (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || String(a.file).localeCompare(String(b.file)) || (a.line || 0) - (b.line || 0),
@@ -131,6 +151,12 @@ export function inspect(root, options = {}) {
       findings: findings.filter((x) => x.file === f.rel).length,
     }));
 
+  // Permission rows: scope and documented trust gating (project allow rules apply after folder trust).
+  const scopeOf = (rel) => (rel.endsWith('settings.local.json') ? 'local' : rel.startsWith('~') ? 'user' : 'shared');
+  const permissionRows = permissions.map((p) => ({ ...p, scope: scopeOf(p.source), trustGated: p.list === 'allow' && scopeOf(p.source) !== 'user' }));
+
+  const graph = buildGraph({ files, findings, instructions, mcpRows, settingsEntries, permissionRows });
+
   const count = (pred) => findings.filter(pred).length;
   const summary = {
     files: files.length,
@@ -139,6 +165,7 @@ export function inspect(root, options = {}) {
     infos: count((f) => f.severity === 'info'),
     verified: count((f) => f.confidence === 'verified'),
     heuristic: count((f) => f.confidence === 'heuristic'),
+    byBasis: Object.fromEntries(['documented', 'fact', 'inferred', 'heuristic'].map((b) => [b, count((f) => f.basis === b)])),
     byCategory: Object.fromEntries(Object.keys(CATEGORIES).map((c) => [c, count((f) => f.category === c)]).filter(([, n]) => n)),
   };
 
@@ -148,14 +175,27 @@ export function inspect(root, options = {}) {
     tool: { name: 'ai-config-inspector', version: VERSION },
     generatedAt: (options.now || new Date()).toISOString(),
     project: { name: redactText(path.basename(absRoot)) },
-    options: { includeUser, ignore },
+    options: { includeUser, ignore, demo: !!options.demo },
     scan: { entries: tree.files.length, truncated: tree.truncated },
     summary,
     agents: {
-      claude: { detected: instructions.claude.detected || settingsEntries.length > 0 || ctx.byKind('mcp-json').length > 0, tokens: instructions.claude.tokens, files: instructions.claude.files, hierarchy: instructions.claude.nodes, modes },
+      claude: {
+        detected: instructions.claude.detected || settingsEntries.length > 0 || ctx.byKind('mcp-json').length > 0,
+        tokens: instructions.claude.tokens,
+        files: instructions.claude.files,
+        hierarchy: instructions.claude.nodes,
+        modes,
+        budget: instructions.claude.budget || [],
+        duplicateTokens: instructions.claude.duplicateTokens || 0,
+        conditionalTokens: instructions.claude.conditionalTokens || 0,
+        onDemandTokens: instructions.claude.onDemandTokens || 0,
+        commentTokens: instructions.claude.commentTokens || 0,
+      },
       codex: {
         detected: instructions.codex.detected || codexConfigs.length > 0,
         tokens: instructions.codex.tokens,
+        budget: instructions.codex.budget || [],
+        duplicateTokens: instructions.codex.duplicateTokens || 0,
         bytes: instructions.codex.bytes,
         maxBytes: instructions.codex.maxBytes,
         files: instructions.codex.files,
@@ -164,14 +204,68 @@ export function inspect(root, options = {}) {
         config: codexConfigs,
       },
     },
-    permissions,
+    permissions: permissionRows,
     hooks,
     mcp: mcpRows,
+    mcpMatrix: Object.values(mcpMatrix),
+    graph,
     files,
     findings,
     categories: CATEGORIES,
-    rules: Object.fromEntries(Object.entries(RULES).map(([id, r]) => [id, { title: r.title, category: r.category, confidence: r.confidence }])),
+    basis: BASIS,
+    rules: Object.fromEntries(Object.entries(RULES).map(([id, r]) => [id, { title: r.title, category: r.category, confidence: r.confidence, basis: r.basis }])),
   });
+}
+
+/** Configuration map: files and MCP servers as nodes, documented relationships as edges. */
+function buildGraph({ files, findings, instructions, mcpRows, settingsEntries, permissionRows }) {
+  const nodes = new Map();
+  const edges = [];
+  const sevRank = { error: 3, warning: 2, info: 1 };
+  const group = (kind) => (/^claude-settings/.test(kind) ? 'settings' : kind === 'mcp-json' ? 'mcp' : /^codex-config/.test(kind) ? 'codex' : 'instructions');
+  const addNode = (id, data) => {
+    if (!nodes.has(id)) nodes.set(id, { id, findings: 0, worst: null, ...data });
+    return nodes.get(id);
+  };
+  for (const f of files) addNode(f.path, { label: f.path, group: group(f.kind), kind: f.kind, agent: f.agent });
+  const walkTree = (list) => {
+    for (const n of list) {
+      for (const c of n.children || []) {
+        if (c.status === 'external') continue;
+        addNode(c.file, { label: c.file, group: 'instructions', kind: 'import', agent: 'claude', status: c.status });
+        edges.push({ from: n.file, to: c.file, type: 'imports', status: c.status });
+      }
+      walkTree(n.children || []);
+    }
+  };
+  walkTree(instructions.claude.nodes.filter((n) => n.kind !== 'placeholder'));
+  for (const c of instructions.codex.chains || []) {
+    for (let i = 1; i < c.files.length; i++) edges.push({ from: c.files[i - 1].file, to: c.files[i].file, type: 'chain', status: c.files[i].status });
+  }
+  for (const m of mcpRows) {
+    const id = `mcp:${m.name}`;
+    addNode(id, { label: m.name, group: 'server', kind: 'mcp-server', agent: nodes.get(id)?.agent && nodes.get(id).agent !== m.agent ? 'shared' : m.agent, status: m.status });
+    edges.push({ from: m.source, to: id, type: 'defines', status: m.status });
+  }
+  for (const { file, settings } of settingsEntries) {
+    for (const [key, type] of [['enabledMcpjsonServers', 'approves'], ['disabledMcpjsonServers', 'blocks']])
+      for (const name of Array.isArray(settings[key]) ? settings[key] : []) if (nodes.has(`mcp:${name}`)) edges.push({ from: file.rel, to: `mcp:${name}`, type });
+  }
+  for (const p of permissionRows) {
+    const m = p.rule.match(/^mcp__([^_(]+(?:_[^_(]+)*?)(?:__|$|\()/);
+    if (m && nodes.has(`mcp:${m[1]}`)) edges.push({ from: p.source, to: `mcp:${m[1]}`, type: `permission-${p.list}` });
+  }
+  for (const f of findings) {
+    const n = f.file && nodes.get(f.file);
+    if (!n) continue;
+    n.findings++;
+    if (!n.worst || sevRank[f.severity] > sevRank[n.worst]) n.worst = f.severity;
+  }
+  const seen = new Set();
+  return {
+    nodes: [...nodes.values()],
+    edges: edges.filter((e) => nodes.has(e.from) && nodes.has(e.to) && !seen.has(`${e.from}|${e.to}|${e.type}`) && seen.add(`${e.from}|${e.to}|${e.type}`)),
+  };
 }
 
 function deepRedact(v) {

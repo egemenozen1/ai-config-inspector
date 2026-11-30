@@ -138,7 +138,8 @@ export function safeCommand(cmd, args = []) {
     let p = parts[k];
     if (/^--?[A-Za-z0-9-]*(token|key|secret|password|passwd|auth)[A-Za-z0-9-]*$/i.test(prev) && !isEnvReference(p)) p = REDACTED;
     if (looksLikeSecret(p)) p = REDACTED;
-    out.push(/\s/.test(p) ? JSON.stringify(p) : p);
+    // The first element may be a full shell command line (hooks); only quote arguments.
+    out.push(k > 0 && /\s/.test(p) ? JSON.stringify(p) : p);
   }
   return redactText(out.join(' '));
 }

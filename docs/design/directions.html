@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AI Config Inspector — three visual directions</title>
+<style>
+body{margin:0;background:#202020;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#ddd;padding:28px}
+h1{font-size:15px;font-weight:600;margin:0 0 18px;color:#aaa;letter-spacing:.02em}
+.row{display:grid;grid-template-columns:repeat(3,480px);gap:22px}
+.cap{font-size:12px;color:#999;margin:10px 2px 0;max-width:470px}
+.cap b{color:#eee}
+.card{height:640px;border-radius:14px;overflow:hidden;position:relative}
+.mono{font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace}
+
+/* A — Signal */
+.a{background:#0c0e0a;color:#e8ecdc;border:1px solid #242a1e}
+.a .bar{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #20251b}
+.a .mark{width:22px;height:22px;border:2px solid #c6f432;border-radius:6px;display:grid;place-items:center}
+.a .mark i{width:6px;height:6px;background:#c6f432;border-radius:2px}
+.a .word{font-weight:650;letter-spacing:-.01em}.a .word span{color:#c6f432}
+.a .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7f8873}
+.a .hero{padding:20px 18px 8px}
+.a .big{font-size:58px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.a .big small{font-size:15px;color:#9aa38c;font-weight:500;letter-spacing:0;margin-left:8px}
+.a .sig{margin:16px 18px;display:grid;grid-template-columns:110px 1fr 28px;gap:6px 10px;align-items:center;font-size:12px}
+.a .sig .t{height:8px;display:flex;gap:2px}.a .sig .t i{flex:1;border-radius:1px;background:#1d2218}
+.a .sig .t i.e{background:#ff5d5d}.a .sig .t i.w{background:#ffb547}.a .sig .t i.n{background:#5e6f8a}
+.a .f{margin:14px 18px;border:1px solid #262c20;border-radius:10px;background:#12150f;padding:12px 14px}
+.a .f .h{display:flex;gap:8px;align-items:center}.a .f .h b{font-weight:600}
+.a .chip{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:4px;background:#c6f432;color:#10140a}
+.a pre{margin:10px 0 0;background:#0a0c08;border-radius:7px;padding:8px 10px;font-size:11.5px;color:#b9c1aa}
+.a pre em{font-style:normal;background:rgba(198,244,50,.12);color:#f0f6dc;display:block}
+.a .budget{margin:8px 18px;height:12px;display:flex;border-radius:3px;overflow:hidden;background:#1a1e16}
+.a .budget i{display:block;height:100%}
+
+/* B — Dossier */
+.b{background:#f4f2ec;color:#121212;border:1px solid #d8d4c8;font-family:"Iowan Old Style","Charter","Georgia",serif}
+.b .top{display:flex;justify-content:space-between;padding:18px 22px;border-bottom:2px solid #121212;font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.b .big{font-size:120px;line-height:.9;letter-spacing:-.06em;padding:24px 22px 0;font-weight:400}
+.b .big span{color:#d2341f}
+.b .sub{padding:6px 22px;font-size:20px;font-style:italic}
+.b .grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #121212;border-bottom:1px solid #121212;margin:18px 22px}
+.b .grid div{padding:10px 0;font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.1em;border-right:1px solid #121212;padding-left:10px}
+.b .grid div:last-child{border:0}.b .grid b{display:block;font-family:Georgia,serif;font-size:30px;letter-spacing:-.02em;text-transform:none;font-weight:400}
+.b .item{margin:0 22px;padding:12px 0;border-bottom:1px solid #c9c4b6;display:grid;grid-template-columns:34px 1fr;gap:8px}
+.b .item .n{font-family:"Segoe UI",sans-serif;font-size:11px;color:#d2341f;font-weight:700}
+.b .item b{font-weight:600;font-family:"Segoe UI",sans-serif;font-size:13px}
+.b .item p{margin:2px 0 0;font-size:14px;color:#333}
+
+/* C — Topology */
+.c{background:radial-gradient(500px 300px at 20% 0%,#2a1f63 0,transparent 70%),radial-gradient(400px 300px at 100% 100%,#073a4a 0,transparent 70%),#070a16;color:#e6e9ff;border:1px solid #1b2140}
+.c .glass{position:absolute;left:18px;right:18px;bottom:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px)}
+.c .ttl{padding:18px;font-weight:600;font-size:15px}.c .ttl span{background:linear-gradient(90deg,#7df9ff,#d66bff);-webkit-background-clip:text;color:transparent}
+.c svg{position:absolute;left:0;top:56px}
+.c .pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(125,249,255,.12);color:#7df9ff;margin-right:6px}
+</style></head><body>
+<h1>AI Config Inspector · visual direction exploration (static mock, synthetic data)</h1>
+<div class="row">
+
+<div>
+<div class="card a">
+  <div class="bar"><div class="mark"><i></i></div><div class="word">config<span>/</span>inspector</div><div style="flex:1"></div><span class="lbl">messy-project · local</span></div>
+  <div class="hero"><div class="lbl">Errors to fix</div><div class="big">14<small>of 75 findings · 39 verified</small></div></div>
+  <div class="sig mono">
+    <span>syntax</span><div class="t"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>0</span>
+    <span>permissions</span><div class="t"><i class="e"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="n"></i><i class="n"></i></div><span>15</span>
+    <span>hooks</span><div class="t"><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="w"></i><i class="w"></i><i class="w"></i><i></i></div><span>9</span>
+    <span>mcp</span><div class="t"><i class="e"></i><i class="e"></i><i class="w"></i><i class="w"></i><i class="n"></i><i></i><i></i><i></i></div><span>7</span>
+    <span>context</span><div class="t"><i class="e"></i><i class="w"></i><i class="n"></i><i class="n"></i><i></i><i></i><i></i><i></i></div><span>5</span>
+  </div>
+  <div style="padding:0 18px" class="lbl">Codex AGENTS budget · 32 KiB</div>
+  <div class="budget"><i style="width:62%;background:#c6f432"></i><i style="width:21%;background:#7cc4ff"></i><i style="width:9%;background:repeating-linear-gradient(135deg,#ff5d5d 0 3px,transparent 3px 6px)"></i></div>
+  <div class="f"><div class="h"><span class="chip">VERIFIED</span><b>Hook script not found</b><span style="flex:1"></span><span class="mono" style="font-size:11px;color:#7f8873">settings.json:41</span></div>
+  <pre class="mono">  "hooks": [
+<em>    { "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/missing.sh" }</em>  ]</pre></div>
+</div>
+<p class="cap"><b>A · Signal.</b> A precision instrument. Olive graphite with a lime signal accent, monospace labels and "signal strips" per category. It is dense and calm, built for daily use. It matches the Premium Dark and olive/lime management dashboard references.</p>
+</div>
+
+<div>
+<div class="card b">
+  <div class="top"><span>Configuration Audit</span><span>messy-project · 30 Nov 2026</span></div>
+  <div class="big">14<span>.</span></div>
+  <div class="sub">errors stand between you and a working setup.</div>
+  <div class="grid"><div>Warnings<b>40</b></div><div>Notes<b>21</b></div><div>Files<b>12</b></div></div>
+  <div class="item"><span class="n">01</span><div><b>Hook script not found</b><p>The PostToolUse hook runs .claude/hooks/missing.sh, which does not exist.</p></div></div>
+  <div class="item"><span class="n">02</span><div><b>Allow rule shadowed by deny</b><p>“Bash(git status)” is never reached: “Bash(git *)” matches first.</p></div></div>
+  <div class="item"><span class="n">03</span><div><b>AGENTS chain exceeds 32 KiB</b><p>packages/api/AGENTS.md is cut off for Codex.</p></div></div>
+</div>
+<p class="cap"><b>B · Dossier.</b> An editorial, Swiss-style audit document: paper, ink, huge numerals and a single red accent. It is memorable and print-friendly, but reads as a static report rather than a tool, and struggles with dense interaction.</p>
+</div>
+
+<div>
+<div class="card c">
+  <div class="ttl"><span>Topology</span> · configuration map</div>
+  <svg width="480" height="400" viewBox="0 0 480 400">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7df9ff"/><stop offset="1" stop-color="#d66bff"/></linearGradient></defs>
+    <g stroke="url(#g)" stroke-width="1.5" fill="none" opacity=".7">
+      <path d="M90 70 C200 70 200 150 300 150"/><path d="M90 70 C200 70 200 250 300 250"/><path d="M90 190 C200 190 200 150 300 150"/><path d="M90 300 C200 300 200 250 300 250"/><path d="M300 150 C360 150 360 210 410 210"/>
+    </g>
+    <g font-size="11" fill="#e6e9ff" font-family="Segoe UI">
+      <circle cx="90" cy="70" r="22" fill="#141a36" stroke="#7df9ff"/><text x="60" y="108">CLAUDE.md</text>
+      <circle cx="90" cy="190" r="18" fill="#141a36" stroke="#d66bff"/><text x="52" y="224">settings.json</text>
+      <circle cx="90" cy="300" r="16" fill="#141a36" stroke="#7df9ff"/><text x="60" y="332">AGENTS.md</text>
+      <circle cx="300" cy="150" r="16" fill="#3a1030" stroke="#ff5d8a"/><text x="270" y="184">.mcp.json</text>
+      <circle cx="300" cy="250" r="14" fill="#141a36" stroke="#7df9ff"/><text x="268" y="282">config.toml</text>
+      <circle cx="410" cy="210" r="10" fill="#141a36" stroke="#d66bff"/><text x="392" y="236">github</text>
+    </g>
+  </svg>
+  <div class="glass"><span class="pill">14 errors</span><span class="pill">40 warnings</span><div style="margin-top:8px;font-size:13px">.mcp.json · “analytics” has a url but no type</div></div>
+</div>
+<p class="cap"><b>C · Topology.</b> Graph-first: files and servers as nodes, with glass panels over a deep gradient. It is the most impressive at first glance, but weaker for scanning 70+ findings, harder to make accessible, and the visual effects cost GPU and legibility.</p>
+</div>
+
+</div>
+</body></html>

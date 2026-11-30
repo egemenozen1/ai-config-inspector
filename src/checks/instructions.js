@@ -11,6 +11,7 @@ import { scanMarkdown, parseFrontmatter, frontmatterList, instructionUnits, norm
 import { DEFAULT_PROJECT_DOC_MAX_BYTES } from './codex.js';
 
 const MAX_IMPORT_HOPS = 4;
+const LARGE_IMPORT_TOKENS = 2000;
 const CLAUDE_LINE_GUIDANCE = 200;
 const SKIP_REF_DIRS = new Set(['dist', 'build', 'out', 'node_modules', '.next', 'target', 'coverage', 'tmp', '.cache']);
 
@@ -115,6 +116,8 @@ function expandImports(ctx, file, depth, chain, loaded, cache) {
     }
     if (child.text === null) continue;
     const node = nodeFor(child, 'loaded', { kind: 'import', via: file.rel });
+    if (node.tokens > LARGE_IMPORT_TOKENS)
+      ctx.add('context-large-import', { file, line: imp.line, agent: 'claude', message: `@${imp.token} pulls ≈${node.tokens.toLocaleString('en-US')} tokens (${child.lines} lines) into every session.`, suggestion: 'Reference the file in prose so Claude reads it when needed, or move the relevant part into a scoped .claude/rules file.' });
     loaded.push(child);
     node.children = expandImports(ctx, child, depth + 1, [...chain, r.rel], loaded, cache);
     children.push(node);
@@ -231,8 +234,10 @@ function duplicateFindings(ctx, files, ruleId, crossSets) {
       pairs.get(key).items.push({ a, b });
     }
   }
+  let wasted = 0;
   for (const { a, b, items } of pairs.values()) {
     const tokens = items.reduce((s, it) => s + estimateTokens(it.b.text), 0);
+    wasted += tokens;
     const first = items[0];
     const same = a.rel === b.rel;
     ctx.add(ruleId, {
@@ -248,6 +253,7 @@ function duplicateFindings(ctx, files, ruleId, crossSets) {
       related: items.slice(0, 5).map((it) => ({ file: it.a.file.rel, line: it.a.line })),
     });
   }
+  return wasted;
 }
 
 const DIMENSIONS = [
@@ -548,8 +554,15 @@ export function inspectInstructions(ctx, codexConfig) {
   for (const f of uniq([...ok, ...cache.values()].filter((x) => x.text !== null))) checkReferences(ctx, f);
 
   // Duplicates within each agent's always-loaded set, across agents, and conflicts.
-  duplicateFindings(ctx, claudeSet, 'duplicate-instructions');
-  duplicateFindings(ctx, codexSet, 'duplicate-instructions');
+  claude.duplicateTokens = duplicateFindings(ctx, claudeSet, 'duplicate-instructions');
+  codex.duplicateTokens = duplicateFindings(ctx, codexSet, 'duplicate-instructions');
+  // Per-file token budget for the context view (what each agent re-sends every request).
+  const budget = (set, view) => set.map((f) => ({ file: f.rel, tokens: estimateTokens(view === 'claude' ? scanOf(f)?.claudeText || '' : f.text) }));
+  claude.budget = budget(claudeSet, 'claude');
+  claude.conditionalTokens = rules.filter((r) => claude.nodes.some((n) => n.file === r.rel && n.status === 'conditional')).reduce((s, r) => s + estimateTokens(scanOf(r).claudeText), 0);
+  claude.onDemandTokens = claude.nodes.filter((n) => n.status === 'on-demand').reduce((s, n) => s + (n.tokens || 0), 0);
+  claude.commentTokens = claudeSet.reduce((s, f) => s + Math.max(0, estimateTokens(f.text) - estimateTokens(scanOf(f)?.claudeText || '')), 0);
+  codex.budget = rootChain.filter((c) => c.status !== 'not-loaded').map((c) => ({ file: c.f.rel, tokens: estimateTokens(c.status === 'truncated' ? c.f.text.slice(0, Math.max(0, maxBytes - c.before)) : c.f.text) }));
   const shared = new Set(claudeSet.map((f) => f.rel).filter((r) => codexSet.some((c) => c.rel === r)));
   const claudeOnly = claudeSet.filter((f) => !shared.has(f.rel));
   const codexOnly = codexSet.filter((f) => !shared.has(f.rel));

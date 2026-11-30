@@ -35,6 +35,16 @@ test('CLI writes sanitized JSON, Markdown and HTML reports only where asked', ()
   assert.match(res.stdout, /errors?, \d+ warnings?/);
 });
 
+test('aci demo writes a demo report for the bundled synthetic project', () => {
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'aci-demo-')), 'demo.html');
+  const res = run('demo', '--no-open', '--no-color', '--html', out);
+  assert.equal(res.status, 0, res.stderr);
+  const html = fs.readFileSync(out, 'utf8');
+  assert.match(html, /messy-project/);
+  const data = JSON.parse(html.match(/<script type="application\/json" id="aci-data">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(data.options.demo, true);
+});
+
 test('CLI --format json prints a parseable report', () => {
   const res = run(path.join(EXAMPLES, 'clean-project'), '--format', 'json');
   assert.equal(JSON.parse(res.stdout).summary.errors, 0);

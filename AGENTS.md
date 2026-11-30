@@ -17,4 +17,5 @@ Canonical instructions for all coding agents (Claude Code imports this file from
 
 ## Verify
 - `npm test` for every change.
-- UI changes: regenerate a report (`npm run demo`) and check it in a browser; `node scripts/screenshots.js` refreshes README images.
+- UI changes: `npm run ui-check` (headless Chrome/Edge: all views, interactions, downloads, a11y probes, CSP, mobile) also refreshes README screenshots; then review the report in a browser.
+- Material claims about agent behaviour must cite official docs; mark the rule basis (documented / fact / inferred / heuristic) in `src/catalog.js`.

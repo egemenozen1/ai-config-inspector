@@ -14,6 +14,9 @@
   "files": [
     "bin",
     "src",
+    "examples/clean-project",
+    "examples/messy-project",
+    "examples/broken-project",
     "README.md",
     "LICENSE"
   ],
@@ -22,8 +25,11 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "demo": "node bin/aci.js examples/messy-project --html examples/report-messy.html --fail-on none",
-    "screenshots": "node scripts/screenshots.js"
+    "demo": "node bin/aci.js demo",
+    "ui-check": "node scripts/ui-check.js",
+    "screenshots": "node scripts/ui-check.js",
+    "examples": "node scripts/generate-examples.js",
+    "rules": "node scripts/rules-doc.js"
   },
   "keywords": [
     "claude-code",

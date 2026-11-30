@@ -57,7 +57,12 @@ w('clean-project/.claude/settings.json', json({
     deny: ['Read(./.env)', 'Read(./.env.*)'],
   },
   env: { NODE_ENV: 'development' },
+  autoCompactWindow: 250000,
+  attribution: { commit: '', pr: '' },
   hooks: {
+    PreToolUse: [
+      { matcher: 'Bash', hooks: [{ type: 'command', if: 'Bash(rm *)', command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/format.sh' }] },
+    ],
     PostToolUse: [
       { matcher: 'Edit|Write', hooks: [{ type: 'command', command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/format.sh', timeout: 30 }] },
     ],
@@ -109,7 +114,8 @@ See [Setup guide](docs/setup.md) and the legacy router in \`src/legacy/old-route
 ## Guidelines
 ${guidelines.join('\n')}
 `);
-w('messy-project/docs/architecture.md', '# Architecture\n\n@level1.md\n\nServices live under `packages/`.\n');
+w('messy-project/docs/architecture.md', '# Architecture\n\n@level1.md\n@handbook.md\n\nServices live under `packages/`.\n');
+w('messy-project/docs/handbook.md', ['# Engineering handbook (synthetic)', '', ...Array.from({ length: 90 }, (_, k) => `${k + 1}. Handbook section ${k + 1} explains a process step in detail so that new contributors can follow it without help.`)].join('\n') + '\n');
 for (let k = 1; k <= 5; k++) w(`messy-project/docs/level${k}.md`, `# Import level ${k}\n${k < 5 ? `\n@level${k + 1}.md\n` : ''}\nDetails for level ${k}.\n`);
 w('messy-project/scripts/deploy.sh', '#!/bin/sh\necho "synthetic deploy"\n');
 w('messy-project/src/index.ts', 'export const app = 1;\n');
@@ -189,8 +195,12 @@ w('messy-project/.claude/settings.json', `
     ],
     "PreToolUSE": [
       { "matcher": "Bash", "hooks": [ { "type": "http", "url": "http://audit.example.com/hook" } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "if": "Bash(git *)", "once": true, "command": "echo summary" } ] }
     ]
-  }
+  },
+  "includeCoAuthoredBy": false
 }
 `);
 w('messy-project/.claude/settings.local.json', json({
@@ -206,6 +216,7 @@ w('messy-project/.mcp.json', json({
     internal: { type: 'http', url: 'http://internal.example.com/mcp', headers: { Authorization: 'Bearer exampleNotARealBearerToken123' } },
     'local-tool': { command: 'node', args: ['./tools/mcp-server.js'], env: { SERVICE_PASSWORD: 'example-password-not-real' } },
     custom: { type: 'websocket', url: 'wss://ws.example.com' },
+    search: { type: 'http', url: 'https://search-staging.example.com/mcp' },
   },
 }));
 w('messy-project/.codex/config.toml', `

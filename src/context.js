@@ -125,6 +125,7 @@ export class Context {
       title: rule.title,
       severity: d.severity || rule.severity,
       confidence: rule.confidence,
+      basis: rule.basis,
       category: rule.category,
       agent: d.agent || file?.agent || 'shared',
       file: file ? file.rel : null,

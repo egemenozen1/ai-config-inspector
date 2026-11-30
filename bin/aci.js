@@ -2,8 +2,10 @@
 // AI Config Inspector CLI. Read-only: the only files it writes are the report
 // files you explicitly ask for with --html/--json/--md/--out.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { inspect, VERSION } from '../src/inspect.js';
 import { renderText } from '../src/render/text.js';
 import { renderMarkdown } from '../src/render/markdown.js';
@@ -14,6 +16,7 @@ Local-first, read-only inspector for Claude Code and Codex project configuration
 
 Usage
   aci [dir] [options]
+  aci demo [--no-open]  Open a report for a bundled synthetic project (to inspect a folder named "demo", use ./demo)
 
 Output
   --html [file]        Write the interactive HTML report (default: ai-config-report.html)
@@ -87,6 +90,9 @@ function parseArgs(argv) {
         o.ignore.push(takesValue(i, a));
         i++;
         break;
+      case '--no-open':
+        o.noOpen = true;
+        break;
       case '--open':
         o.open = true;
         break;
@@ -140,9 +146,17 @@ function main() {
     process.stdout.write(`${VERSION}\n`);
     return 0;
   }
+  // `aci demo`: a full report for the bundled synthetic project, written to the temp directory.
+  if (o.dir === 'demo') {
+    o.demo = true;
+    o.dir = fileURLToPath(new URL('../examples/messy-project', import.meta.url));
+    o.html ||= path.join(os.tmpdir(), 'ai-config-inspector-demo.html');
+    o.open = !o.noOpen;
+    o.failOn = 'none';
+  }
   let report;
   try {
-    report = inspect(o.dir, { includeUser: o.includeUser, ignore: o.ignore });
+    report = inspect(o.dir, { includeUser: o.includeUser, ignore: o.ignore, demo: o.demo });
   } catch (e) {
     process.stderr.write(`aci: ${e.code === 'ENOENT' ? `directory not found: ${o.dir}` : e.message}\n`);
     return 2;

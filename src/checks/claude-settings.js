@@ -24,8 +24,11 @@ export const SETTINGS_KEYS = {
   plansDirectory: T.str, spinnerTipsEnabled: T.bool, statusLine: T.obj, theme: T.str, teammateMode: null, timeZone: T.str,
   viewMode: null, voice: null, worktree: null, respectGitignore: T.bool, showThinkingSummaries: T.bool,
   autoUpdatesChannel: T.str, minimumVersion: T.str, requiredMinimumVersion: T.str, requiredMaximumVersion: T.str,
-  claudeMdExcludes: T.arr, pluginConfigs: T.obj, fileSuggestion: null,
+  claudeMdExcludes: T.arr, pluginConfigs: T.obj, fileSuggestion: null, autoCompactWindow: null, skipWebFetchPreflight: T.bool,
 };
+
+// Documented as deprecated in the settings reference: key -> replacement.
+const DEPRECATED_KEYS = { includeCoAuthoredBy: 'attribution' };
 
 const PERMISSION_KEYS = {
   allow: T.strArr, ask: T.strArr, deny: T.strArr, additionalDirectories: T.strArr, defaultMode: T.str,
@@ -54,6 +57,7 @@ const NO_MATCHER_EVENTS = new Set([
   'UserPromptSubmit', 'PostToolBatch', 'Stop', 'TeammateIdle', 'TaskCreated', 'TaskCompleted', 'WorktreeCreate',
   'WorktreeRemove', 'MessageDisplay', 'CwdChanged',
 ]);
+const IF_EVENTS = new Set(['PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'PreSkillShellCommand']);
 const HOOK_TYPES = { command: ['command', 'args'], http: ['url'], mcp_tool: ['server', 'tool'], prompt: ['prompt'], agent: ['prompt'] };
 
 const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
@@ -155,6 +159,8 @@ export function checkClaudeSettings(ctx, file, mcpServerNames) {
       else ctx.add('settings-unknown-key', { file, line: line(file, [key]), message: `"${key}" is not a setting this inspector recognizes.`, suggestion: 'Check the key against the settings reference; remove it if unused.' });
       continue;
     }
+    if (DEPRECATED_KEYS[key])
+      ctx.add('settings-deprecated-key', { file, line: line(file, [key]), message: `"${key}" is deprecated; use "${DEPRECATED_KEYS[key]}" instead.`, suggestion: `Replace it with an "${DEPRECATED_KEYS[key]}" setting.` });
     if (!matchesType(val, expected))
       ctx.add('settings-type-mismatch', { file, line: line(file, [key]), message: `"${key}" should be ${describeType(expected)}, found ${typeOf(val)}.` });
   }
@@ -163,7 +169,7 @@ export function checkClaudeSettings(ctx, file, mcpServerNames) {
   if (typeOf(v.env) === 'object') {
     for (const [k, val] of Object.entries(v.env)) {
       if (typeof val !== 'string')
-        ctx.add('settings-type-mismatch', { file, line: line(file, ['env', k]), message: `env.${k} should be a string, found ${typeOf(val)}.`, suggestion: `Quote the value: "${k}": "${String(val)}".` });
+        ctx.add('settings-env-not-string', { file, line: line(file, ['env', k]), message: `env.${k} is a ${typeOf(val)}, not a string.`, suggestion: `Quote the value: "${k}": "${String(val)}".` });
       else if (!isEnvReference(val) && (looksLikeSecret(val) || (isSensitiveKey(k) && val.length >= 8)))
         ctx.add('settings-inline-secret', {
           file,
@@ -466,6 +472,10 @@ export function checkHooks(ctx, file, settings) {
         const req = HOOK_TYPES[h.type];
         const missing = h.type === 'command' ? (h.command || h.args ? [] : ['command']) : req.filter((k) => h[k] === undefined || h[k] === '');
         if (missing.length) ctx.add('hook-missing-field', { file, line: hLine, message: `${h.type} hook is missing ${missing.map((m) => `"${m}"`).join(' and ')}.` });
+        if (h.if !== undefined && !IF_EVENTS.has(event))
+          ctx.add('hook-if-ignored', { file, line: lineOf(file.parsed, [...hp, 'if']), message: `"if": ${JSON.stringify(h.if)} has no effect on ${event}; the hook runs every time.`, suggestion: 'Filter inside the hook script, or move the condition to a PreToolUse/PostToolUse hook.' });
+        if (h.once !== undefined)
+          ctx.add('hook-once-ignored', { file, line: lineOf(file.parsed, [...hp, 'once']), message: '"once" is only honoured in skill frontmatter; this hook runs on every matching event.', suggestion: 'Remove "once", or track the first run inside the script.' });
         if (h.timeout !== undefined && !(typeof h.timeout === 'number' && h.timeout > 0))
           ctx.add('hook-invalid-timeout', { file, line: lineOf(file.parsed, [...hp, 'timeout']), message: `timeout must be a positive number of seconds, found ${JSON.stringify(h.timeout)}.` });
         if (h.type === 'command' && typeof h.command === 'string') {

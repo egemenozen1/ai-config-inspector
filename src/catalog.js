@@ -42,6 +42,8 @@ const list = [
   R('settings-not-object', 'schema', 'error', 'verified', 'Settings root is not an object', 'A settings file must contain a single JSON object.', DOCS.claudeSettings),
   R('settings-type-mismatch', 'schema', 'error', 'verified', 'Setting has the wrong type', 'The value does not match the documented type for this setting.', DOCS.claudeSettings),
   R('settings-key-typo', 'schema', 'warning', 'heuristic', 'Possible misspelled setting', 'This key is not a known setting but is very close to one. Misspelled keys are ignored silently.', DOCS.claudeSettings),
+  R('settings-deprecated-key', 'schema', 'info', 'verified', 'Deprecated setting', 'The settings reference marks this key as deprecated in favour of a newer one.', DOCS.claudeSettings),
+  R('settings-env-not-string', 'schema', 'warning', 'heuristic', 'Environment value is not a string', 'Environment variables are strings. Non-string JSON values may be rejected or converted unexpectedly; quoting them makes the intent explicit.', DOCS.claudeSettings),
   R('settings-unknown-key', 'schema', 'info', 'heuristic', 'Unrecognized setting', 'This key is not in the inspector’s list of documented settings. It may be newer than this inspector, or unused.', DOCS.claudeSettings),
   R('settings-inline-secret', 'security', 'warning', 'heuristic', 'Credential-like value stored in settings', 'A value that looks like a credential is stored in plain text in a settings file. The value is redacted in this report.', DOCS.claudeSettings),
 
@@ -75,6 +77,8 @@ const list = [
   R('hook-missing-script', 'references', 'error', 'verified', 'Hook script not found', 'The hook command points at a file inside the project that does not exist, so the hook fails every time it fires.', DOCS.claudeHooks),
   R('hook-remote-code', 'security', 'warning', 'heuristic', 'Hook downloads and executes remote code', 'The hook pipes downloaded content into a shell or interpreter. It runs with your user privileges each time the event fires.', DOCS.claudeHooks),
   R('hook-insecure-url', 'security', 'warning', 'heuristic', 'HTTP hook uses an unencrypted URL', 'Hook payloads can contain prompts, file paths and tool input. Plain http:// sends them unencrypted.', DOCS.claudeHooks),
+  R('hook-if-ignored', 'hooks', 'warning', 'verified', 'Hook "if" filter is ignored for this event', 'The handler-level "if" condition is evaluated only on PreToolUse, PostToolUse, PostToolUseFailure, PermissionRequest, PermissionDenied and PreSkillShellCommand. On other events the hook runs unconditionally.', DOCS.claudeHooks),
+  R('hook-once-ignored', 'hooks', 'info', 'verified', 'Hook "once" is ignored in settings files', '"once" is honoured only in skill frontmatter; in settings files the hook runs every time.', DOCS.claudeHooks),
   R('hooks-disabled', 'hooks', 'info', 'verified', 'Hooks are configured but disabled', 'disableAllHooks is true, so none of the hooks in this file run.', DOCS.claudeSettings),
 
   // ── MCP ───────────────────────────────────────────────────────────
@@ -91,12 +95,13 @@ const list = [
   R('mcp-unknown-field', 'mcp', 'info', 'heuristic', 'Unrecognized MCP server field', 'This field is not one the inspector recognizes for this transport. It may be ignored.', DOCS.claudeMcp),
   R('mcp-auto-approve-all', 'security', 'info', 'heuristic', 'All project MCP servers auto-approved', 'enableAllProjectMcpServers approves every server in .mcp.json without a prompt, including servers added later.', DOCS.claudeMcp),
   R('mcp-approval-unknown-server', 'references', 'warning', 'verified', 'Approval list names an undefined server', 'enabledMcpjsonServers / disabledMcpjsonServers lists a server that is not defined in .mcp.json.', DOCS.claudeSettings),
+  R('mcp-cross-agent-drift', 'mcp', 'info', 'heuristic', 'MCP server differs between Claude Code and Codex', 'A server with the same name is configured for both agents but points at a different command or URL, so the agents may use different tools.', DOCS.claudeMcp),
   R('mcp-approval-conflict', 'mcp', 'warning', 'verified', 'Server is both enabled and disabled', 'disabledMcpjsonServers blocks a server in every mode, so the enabled entry has no effect.', DOCS.claudeMcp),
 
   // ── Codex config.toml ─────────────────────────────────────────────
   R('codex-invalid-enum', 'schema', 'error', 'verified', 'Invalid Codex setting value', 'The value is not one of the documented options for this key.', DOCS.codexConfig),
   R('codex-deprecated-value', 'schema', 'info', 'verified', 'Deprecated Codex setting value', 'This value is documented as deprecated.', DOCS.codexConfig),
-  R('codex-unlisted-value', 'schema', 'info', 'heuristic', 'Value not listed in the current Codex reference', 'This value is not listed in the current configuration reference. It may be from an older Codex version.', DOCS.codexConfig),
+  R('codex-unlisted-value', 'schema', 'warning', 'verified', 'Codex setting value is no longer supported', 'The current configuration reference says this value is no longer supported.', DOCS.codexConfig),
   R('codex-type-mismatch', 'schema', 'error', 'verified', 'Codex setting has the wrong type', 'The value does not match the documented type for this key.', DOCS.codexConfig),
   R('codex-key-typo', 'schema', 'warning', 'heuristic', 'Possible misspelled Codex key', 'This key is not a known Codex key but is very close to one. Unknown keys are not applied.', DOCS.codexConfig),
   R('codex-unknown-key', 'schema', 'info', 'heuristic', 'Unrecognized Codex key', 'This key is not in the inspector’s list of documented Codex keys. It may be newer than this inspector, or unused.', DOCS.codexConfig),
@@ -124,6 +129,7 @@ const list = [
   R('cross-agent-duplicates', 'instructions', 'info', 'verified', 'Instructions maintained twice (CLAUDE.md and AGENTS.md)', 'The same lines appear in separately maintained Claude and Codex instruction files, which tend to drift apart. Consider one canonical AGENTS.md imported from CLAUDE.md with @AGENTS.md.', DOCS.claudeMemory),
   R('conflicting-instructions', 'instructions', 'warning', 'heuristic', 'Conflicting instructions', 'Two instructions that are loaded together prescribe different choices for the same thing.', null),
   R('possible-contradiction', 'instructions', 'info', 'heuristic', 'Possibly contradictory instructions', 'Two instructions with nearly the same wording have opposite polarity (e.g. "always" vs "never").', null),
+  R('context-large-import', 'context', 'info', 'heuristic', 'Large file imported into every session', 'Imported files are loaded in full at session start; imports do not reduce context cost. A large imported document is re-sent with every request.', DOCS.claudeMemory),
   R('context-overhead-high', 'context', 'info', 'heuristic', 'High fixed instruction overhead', 'Instructions loaded at every session start consume a large estimated share of context.', DOCS.claudeMemory),
   R('rule-frontmatter-invalid', 'instructions', 'warning', 'verified', 'Unparseable rule frontmatter', 'Claude Code ignores unparseable frontmatter in .claude/rules files and loads the rule unconditionally.', DOCS.claudeMemory),
   R('rule-frontmatter-ignored-key', 'instructions', 'info', 'verified', 'Rule frontmatter key is ignored', 'Only "paths" is read from .claude/rules frontmatter.', DOCS.claudeMemory),
@@ -131,5 +137,18 @@ const list = [
   R('instructions-inline-secret', 'security', 'warning', 'heuristic', 'Credential-like value in instructions', 'Instruction files are sent to the model on every session and are usually committed. The value is redacted in this report.', null),
   R('internal-error', 'syntax', 'info', 'verified', 'Inspector check failed', 'An internal check failed on this file. Other checks still ran. Please report this.', null),
 ];
+
+// Basis of a verified finding: a documented rule, a plain file fact, or effective
+// behaviour inferred by combining documented semantics with this project's files.
+const FACT = new Set(['invalid-json', 'invalid-toml', 'duplicate-key', 'unreadable-file', 'settings-not-object', 'perm-missing-directory', 'hook-missing-script', 'hook-invalid-matcher', 'mcp-invalid-url', 'codex-missing-path', 'import-not-found', 'broken-link', 'empty-instructions', 'duplicate-instructions', 'cross-agent-duplicates', 'perm-duplicate-rule', 'mcp-approval-unknown-server', 'internal-error']);
+const INFERRED = new Set(['perm-conflict', 'perm-shadowed-allow', 'agents-limit-exceeded', 'import-depth-exceeded', 'import-cycle', 'agents-md-not-read-by-claude', 'agents-override-shadows', 'mcp-approval-conflict', 'hooks-disabled']);
+for (const r of list) r.basis = r.confidence === 'heuristic' ? 'heuristic' : FACT.has(r.id) ? 'fact' : INFERRED.has(r.id) ? 'inferred' : 'documented';
+
+export const BASIS = {
+  documented: 'Checked against a documented rule',
+  fact: 'A fact about the files (syntax, missing path, duplicate)',
+  inferred: 'Effective behaviour inferred from documented semantics and this project',
+  heuristic: 'A pattern that may be intentional; needs your judgement',
+};
 
 export const RULES = Object.fromEntries(list.map((r) => [r.id, r]));

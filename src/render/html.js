@@ -1,85 +1,77 @@
 // Self-contained HTML report. No external resources; a strict Content-Security-Policy
 // (hash-pinned script and style, connect-src 'none') guarantees the page cannot
-// make network requests.
+// make network requests. All configuration content is rendered as text by the
+// client script, never as HTML.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { renderMarkdown } from './markdown.js';
 
 // Normalize line endings: browsers hash inline content after CRLF→LF normalization.
-const read = (name) => fs.readFileSync(new URL(name, import.meta.url), 'utf8').replace(/\r\n?/g, '\n');
+const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\r\n?/g, '\n');
 const sha = (s) => `'sha256-${crypto.createHash('sha256').update(s, 'utf8').digest('base64')}'`;
 const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 // JSON embedded in <script type="application/json"> must not contain "</script" or "<!--".
 const embedJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="logo-bg" x="1" y="1" width="30" height="30" rx="9"/><circle class="logo-lens" cx="14.5" cy="14.5" r="6.5"/><path class="logo-lens" d="M19.5 19.5l5 5"/><path class="logo-check" d="M11.8 14.6l2 2 3.6-4"/></svg>`;
+export const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-bg" x="0" y="0" width="32" height="32" rx="9"/><path class="mark-corner" d="M8 13V9.5A1.5 1.5 0 0 1 9.5 8H13M19 8h3.5A1.5 1.5 0 0 1 24 9.5V13M24 19v3.5a1.5 1.5 0 0 1-1.5 1.5H19M13 24H9.5A1.5 1.5 0 0 1 8 22.5V19"/><rect class="mark-dot" x="13.5" y="13.5" width="5" height="5" rx="1.4"/></svg>`;
+
+function clientScript() {
+  // The permission simulator is shared with the Node test suite; strip ESM syntax to inline it.
+  const matcher = read('../permission-match.js').replace(/^export /gm, '');
+  return `(() => {\n'use strict';\n${matcher}\n${read('./report.client.js')}\n})();`;
+}
 
 export function renderHtml(report) {
   const css = read('./report.css');
-  const js = read('./report.client.js');
-  const csp = [
-    "default-src 'none'",
-    `style-src ${sha(css)}`,
-    `script-src ${sha(js)}`,
-    'img-src data:',
-    "connect-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-  ].join('; ');
-  const title = `AI Config Inspector · ${report.project.name}`;
+  const js = clientScript();
+  const csp = ["default-src 'none'", `style-src ${sha(css)}`, `script-src ${sha(js)}`, 'img-src data:', "connect-src 'none'", "base-uri 'none'", "form-action 'none'"].join('; ');
+  const title = `${report.project.name} · AI Config Inspector`;
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="${escAttr(csp)}">
 <meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0c08" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4ee" media="(prefers-color-scheme: light)">
 <meta name="generator" content="ai-config-inspector ${escAttr(report.tool.version)}">
 <title>${escAttr(title)}</title>
 <style>${css}</style>
 </head>
 <body>
-<header class="topbar"><div class="wrap">
-  <div class="brand">${LOGO}<span>AI Config Inspector</span><small>local report</small></div>
-  <div class="crumb"><span class="meta">/</span><b id="project"></b><span class="meta" id="meta"></span></div>
-  <div class="spacer"></div>
-  <button class="btn" id="export-md" type="button" title="Download a sanitized Markdown report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lbl">Markdown</span></button>
-  <button class="btn primary" id="export-json" type="button" title="Download the sanitized report as JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span class="lbl">JSON</span></button>
-  <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
-</div></header>
-<main class="wrap">
-  <section class="hero">
-    <div class="verdict" id="verdict"></div>
-    <div class="agents" id="agents"></div>
-  </section>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Report sections">
-    <button class="tab" role="tab" id="tab-findings" aria-controls="view-findings">Findings <span class="count"></span></button>
-    <button class="tab" role="tab" id="tab-instructions" aria-controls="view-instructions">Instructions</button>
-    <button class="tab" role="tab" id="tab-permissions" aria-controls="view-permissions">Permissions <span class="count"></span></button>
-    <button class="tab" role="tab" id="tab-integrations" aria-controls="view-integrations">Hooks &amp; MCP <span class="count"></span></button>
-    <button class="tab" role="tab" id="tab-files" aria-controls="view-files">Files <span class="count"></span></button>
-  </nav>
-  <section class="view" id="view-findings" role="tabpanel" aria-labelledby="tab-findings">
-    <div class="toolbar">
-      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="sr">Search findings</span><input id="f-q" type="search" placeholder="Search findings, files, rules…  ( / )" autocomplete="off"></label>
-      <div class="seg" id="f-sev" role="group" aria-label="Severity"></div>
-      <div class="seg" id="f-conf" role="group" aria-label="Confidence"></div>
-      <select id="f-agent" aria-label="Agent"><option value="all">All agents</option><option value="claude">Claude Code</option><option value="codex">Codex</option></select>
-      <select id="f-cat" aria-label="Category"><option value="all">All categories</option></select>
-      <select id="f-group" aria-label="Group by"><option value="file">Group by file</option><option value="category">Group by category</option><option value="severity">Group by severity</option></select>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side" aria-label="Report navigation">
+    <a class="brand" href="#/overview" aria-label="AI Config Inspector overview">${MARK}<div><b>AI Config Inspector</b><span translate="no">v${escAttr(report.tool.version)} · local</span></div></a>
+    <div class="project" id="project"></div>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <div class="side-foot">
+      <div class="guarantee" id="guarantee"></div>
     </div>
-    <div class="result-meta"><span id="f-count"></span><button class="linkish" id="expand-all" type="button">Expand all</button></div>
-    <div id="f-list"></div>
-  </section>
-  <section class="view" id="view-instructions" role="tabpanel" aria-labelledby="tab-instructions" hidden></section>
-  <section class="view" id="view-permissions" role="tabpanel" aria-labelledby="tab-permissions" hidden></section>
-  <section class="view" id="view-integrations" role="tabpanel" aria-labelledby="tab-integrations" hidden></section>
-  <section class="view" id="view-files" role="tabpanel" aria-labelledby="tab-files" hidden></section>
-</main>
-<footer><div class="wrap">
-  <div class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Generated locally and read-only. This page makes no network requests, and values that may be private are redacted.</div>
-  <div>Token counts are estimates (~4 characters per token).</div>
-</div></footer>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div><h1 id="view-title">Overview</h1><div class="crumb" id="crumb"></div></div>
+      <div class="spacer"></div>
+      <button class="cmdk" id="cmdk" type="button" aria-label="Search findings, files and rules" aria-haspopup="dialog"></button>
+      <button class="btn" id="export-md" type="button"></button>
+      <button class="btn primary" id="export-json" type="button"></button>
+      <button class="btn icon" id="theme" type="button" aria-label="Toggle color theme"></button>
+    </header>
+    <main class="content" id="main" tabindex="-1">
+      <section class="view" id="v-overview" aria-labelledby="view-title"></section>
+      <section class="view" id="v-findings" aria-labelledby="view-title"></section>
+      <section class="view" id="v-instructions" aria-labelledby="view-title"></section>
+      <section class="view" id="v-permissions" aria-labelledby="view-title"></section>
+      <section class="view" id="v-map" aria-labelledby="view-title"></section>
+      <section class="view" id="v-integrations" aria-labelledby="view-title"></section>
+      <section class="view" id="v-files" aria-labelledby="view-title"></section>
+    </main>
+  </div>
+</div>
+<dialog class="palette" id="palette" aria-label="Command palette"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="aci-data">${embedJson(report)}</script>
 <script type="application/json" id="aci-md">${embedJson(renderMarkdown(report))}</script>

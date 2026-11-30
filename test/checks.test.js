@@ -22,7 +22,12 @@ test('messy example: every expected diagnostic is found at the right place', () 
   const S = '.claude/settings.json';
   const expected = [
     ['perm-malformed-rule', S, 18],
-    ['settings-type-mismatch', S, 26],
+    ['settings-env-not-string', S, 26],
+    ['hook-if-ignored', S, 53],
+    ['hook-once-ignored', S, 53],
+    ['settings-deprecated-key', S, 56],
+    ['mcp-cross-agent-drift', '.codex/config.toml', 20],
+    ['context-large-import', 'docs/architecture.md', 4],
     ['hook-invalid-structure', S, 32],
     ['hook-invalid-timeout', S, 41],
     ['hook-missing-script', S, 41],

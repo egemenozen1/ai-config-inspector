@@ -61,7 +61,7 @@ export function checkCodexConfig(ctx, file) {
   if (ap !== undefined) {
     if (typeof ap === 'string') {
       if (ap === 'on-failure') ctx.add('codex-deprecated-value', { file, line: ln(['approval_policy']), message: 'approval_policy "on-failure" is deprecated.', suggestion: 'Use "on-request".' });
-      else if (ap === 'untrusted') ctx.add('codex-unlisted-value', { file, line: ln(['approval_policy']), message: 'approval_policy "untrusted" is not listed in the current reference.', suggestion: 'Check it against your Codex version; current values are "on-request", "never" or a granular table.' });
+      else if (ap === 'untrusted') ctx.add('codex-unlisted-value', { file, line: ln(['approval_policy']), message: 'approval_policy "untrusted" is no longer supported by current Codex versions.', suggestion: 'Use "on-request" (or a granular table) for prompts before commands.' });
       else if (!APPROVAL.includes(ap)) {
         const near = closest(ap, [...APPROVAL, 'on-failure'], 3);
         ctx.add('codex-invalid-enum', { file, line: ln(['approval_policy']), message: `approval_policy "${ap}" is not a valid value${near ? `. Did you mean "${near}"?` : '.'}`, suggestion: 'Use "on-request", "never", or { granular = { ... } }.' });

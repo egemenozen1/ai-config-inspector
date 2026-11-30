@@ -27,7 +27,7 @@ export function renderMarkdown(report) {
     L.push(`### ${f.severity.toUpperCase()} · ${f.title}`);
     L.push('');
     L.push(`- **Location:** \`${f.file || 'project'}${f.line ? `:${f.line}` : ''}\``);
-    L.push(`- **Rule:** \`${f.ruleId}\` (${f.confidence}, ${report.categories[f.category] || f.category})`);
+    L.push(`- **Rule:** \`${f.ruleId}\` (${f.basis || f.confidence}, ${report.categories[f.category] || f.category})`);
     L.push(`- **Finding:** ${f.message}`);
     if (f.suggestion) L.push(`- **Suggestion:** ${f.suggestion.replace(/\n/g, ' ')}`);
     L.push(`- **Why it matters:** ${f.why}`);

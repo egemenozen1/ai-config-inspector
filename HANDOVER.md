@@ -1,23 +1,29 @@
 # Handover — AI Config Inspector
 
-_Last updated: 2026-11-30 · version 0.1.0 (MVP, unreleased)_
+_Last updated: 2026-11-30 · version 0.1.0 (unreleased)_
 
 ## State
-- MVP complete: CLI (`bin/aci.js`), analysis engine (86 rules: 56 verified, 30 heuristic), text/JSON/Markdown/HTML renderers, synthetic examples, tests, docs.
-- Zero dependencies; Node >= 22.
-- Local git repository only. No remote, nothing pushed or published.
+- CLI (`bin/aci.js`, including `aci demo`), analysis engine (92 rules), text/JSON/Markdown/HTML renderers, synthetic examples, tests and docs.
+- **Report UI redesigned ("Signal")**: sidebar shell, overview (verdict, fix-first list, signal strip by area, context budget, Claude ⇄ Codex comparison), master–detail findings, interactive instruction trees, permission precedence lanes with a tool-call tester, configuration map, hook lifecycle timeline, MCP matrix, command palette, light/dark themes, mobile layout. Design rationale: `docs/design/README.md`.
+- Every finding has a `basis`: documented / fact / inferred / heuristic (`src/catalog.js`).
+- Zero runtime dependencies; Node >= 22. Dev-only browser checks use a local Chrome/Edge through `scripts/lib/cdp.js`.
+- Local git only. No remote, nothing pushed or published. The repo-local identity is set to the GitHub noreply address.
 
 ## Verification (2026-11-30)
-- `npm test`: 30/30 pass (parsers, rule accuracy on fixtures, precedence, hierarchy, privacy across all formats, read-only file hashing, CLI exit codes, CSP hashes, HTML injection).
-- Rendered report checked in a browser: desktop, mobile (375 px), dark/light, filters/search, deep links. No console errors on a fresh load; only the page request on the network.
-- Self-inspection (`node bin/aci.js . --ignore examples --ignore test`): 0 findings.
+- `npm test`: 41/41 (parsers, rule accuracy on fixtures, precedence, permission simulator, privacy across all formats, read-only hashing, CLI and demo, CSP hashes, HTML injection, WCAG contrast of theme tokens).
+- `npm run ui-check`: 32/32 (all views on desktop and mobile, search/filter/URL state, keyboard, permission tester, map focus, palette, **JSON and Markdown downloads into a temp directory**, no network requests, no console/CSP errors, light theme, empty and all-clear states, reduced motion).
+- Self-inspection: 0 findings. Browser-pane review of the demo report.
 
-## Sources used for rules (fetched 2026-11-30)
-- Claude Code: code.claude.com/docs/en/{settings,permissions,hooks,memory,mcp}
-- Codex: learn.chatgpt.com/docs/config-file/config-reference, learn.chatgpt.com/docs/agent-configuration/agents-md
-- Parts of these pages were read through summaries (the hooks event schemas, the full settings index, Codex `approval_policy` deprecations). Rules derived from those parts are conservative: `on-failure` is reported as deprecated info, `untrusted` as an unlisted-value info.
+## Doc-verified corrections in this round
+- Added `autoCompactWindow` and `skipWebFetchPreflight` (documented settings that were previously flagged as unknown).
+- `includeCoAuthoredBy` → new `settings-deprecated-key` (documented deprecated; use `attribution`).
+- Non-string env values: moved from a verified error to the heuristic `settings-env-not-string` (the docs do not state the type).
+- Codex `approval_policy = "untrusted"`: now a warning, because the reference says it is no longer supported.
+- New rules: `hook-if-ignored`, `hook-once-ignored`, `context-large-import`, `mcp-cross-agent-drift`.
 
-## Open / next
-- Before a public release: choose the copyright holder in `LICENSE`, add `repository`/`homepage` to `package.json`, create the GitHub repo, enable private vulnerability reporting, `npm publish`.
-- Candidate features: SKILL.md and subagent frontmatter checks, Codex hooks/profiles, a SARIF export for GitHub code scanning, `--watch`.
-- Re-check documented key lists when Claude Code or Codex ship new settings (`src/checks/claude-settings.js` `SETTINGS_KEYS`, `HOOK_EVENTS`; `src/checks/codex.js` `CODEX_KEYS`).
+## Release blockers / open items
+- **First commit author email** is a personal address; rewriting it needs owner approval (prepared, not executed).
+- Choose the copyright holder in `LICENSE`; add `repository`/`homepage`/`bugs` to `package.json` once the GitHub repo exists.
+- `ai-config-inspector` is free on npm (checked 2026-11-30); the `aci` bin name does not collide with a package publish.
+- Create the GitHub repo, enable private vulnerability reporting, publish to npm. All of these need owner approval.
+- Candidates: SKILL.md and subagent frontmatter checks, Codex hooks and profiles, SARIF export.

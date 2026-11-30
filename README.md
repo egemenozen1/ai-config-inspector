@@ -1,72 +1,86 @@
-# AI Config Inspector
+<p align="center">
+  <img src="docs/screenshots/overview.png" alt="AI Config Inspector report: configuration health, signal by area, context budget and Claude Code vs Codex comparison" width="100%">
+</p>
 
-**Find what's broken, ignored or risky in your Claude Code and Codex project configuration. Every finding comes with evidence and is labelled verified or heuristic.**
+<h1 align="center">AI Config Inspector</h1>
 
-AI Config Inspector reads `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.mcp.json`, `.codex/config.toml` and related files. It reports configuration that doesn't do what you think it does: imports that never load, permission rules that can never match, hooks that silently never fire, AGENTS.md content that Codex cuts off, and instructions that tell Claude and Codex opposite things. The result is an offline, interactive HTML report.
+<p align="center"><b>See what your Claude Code and Codex configuration <i>actually</i> does.</b><br>
+Broken imports, permission rules that never match, hooks that never fire, AGENTS.md content Codex cuts off, and instructions that tell your agents opposite things. Every finding comes with sanitized evidence, a fix and the reason it was flagged.</p>
 
-- **Local-first and read-only.** It never modifies your files. It needs no account, no API key and no network, and it sends no telemetry.
-- **Privacy by construction.** Credentials and private configuration values are redacted before they reach any report.
-- **Zero dependencies.** Node.js ≥ 22 is all you need.
+<p align="center">
+  <code>npx ai-config-inspector demo</code>
+</p>
 
-![Report overview](docs/screenshots/overview.png)
+<p align="center">Local-first · read-only · zero dependencies · zero telemetry · MIT</p>
+
+---
 
 ## Quick start
 
 ```bash
-git clone <this repository> ai-config-inspector
-cd your-project
-node /path/to/ai-config-inspector/bin/aci.js            # terminal summary
-node /path/to/ai-config-inspector/bin/aci.js --html --open   # interactive report
+# Try it on a bundled synthetic project (opens an interactive report)
+npx ai-config-inspector demo
+
+# Inspect your project: terminal summary
+npx ai-config-inspector
+
+# Interactive report
+npx ai-config-inspector --html --open
 ```
 
-The package is not on npm yet. Once it is published, `npx ai-config-inspector --html --open` will do the same thing. You can also run `npm link` inside the clone to get an `aci` command.
+Requires Node.js ≥ 22. No account, API key or network access is needed, and nothing in your project is modified.
 
-Try it on the bundled synthetic examples:
+> Until the package is published to npm, run it from a clone: `node bin/aci.js demo`.
 
-```bash
-node bin/aci.js examples/messy-project --html examples/report.html --open
-```
+## Why
 
-## Why another config linter?
+Agent configuration fails silently. A `Write(src/**)` rule never matches, a `PreToolUSE` hook never fires, and a 40 KiB AGENTS.md is quietly truncated. Claude Code also ignores your AGENTS.md when a CLAUDE.md exists. Several linters exist; this one optimizes for **trust and clarity** rather than rule count:
 
-Several good linters already exist, some with hundreds of rules. AI Config Inspector deliberately optimizes for **trust and clarity** instead of rule count:
+- **Every finding states how it was determined.** *Documented* means checked against an official doc statement. *File fact* covers syntax, a missing path or a duplicate. *Inferred* means effective behaviour derived from documented semantics and your files. *Heuristic* means a pattern that may be intentional. Legitimate capabilities aren't flagged as security problems without evidence.
+- **It shows what each agent really loads**: Claude Code's CLAUDE.md → `@import` tree (four-hop limit, conditional rules, on-demand subdirectories) and Codex's root-to-cwd AGENTS.md chain against `project_doc_max_bytes`.
+- **It understands precedence.** Permission rules are shown in deny → ask → allow lanes, with shadowed, conflicting and ineffective rules explained. You can test any tool call against your rules.
+- **It surfaces cross-agent drift.** Claude Code and Codex are compared side by side: conflicting instructions, duplicated guidance, MCP servers that differ, and AGENTS.md not being read.
+- **It is a report you can share safely**: one offline HTML file whose Content-Security-Policy forbids all network access, plus sanitized JSON and Markdown exports.
+
+## The report
 
 | | |
 |---|---|
-| **Verified vs heuristic, always** | Every finding states whether it is a deterministic fact (invalid enum, missing file, documented precedence) or a pattern that needs judgement. Legitimate capabilities such as `WebFetch`, `Edit` rules or authenticated MCP servers are not flagged as security problems without evidence. |
-| **Effective-context model** | It shows what each agent actually loads: Claude Code's CLAUDE.md → `@import` tree (with the documented four-hop limit), conditional `.claude/rules`, and Codex's root-to-cwd AGENTS.md chain with the `project_doc_max_bytes` (32 KiB) cut-off, including in monorepo subdirectories. |
-| **Cross-agent drift** | It detects instructions duplicated or contradicting each other between CLAUDE.md and AGENTS.md (package manager, indentation, quote style, opposite "always"/"never" rules). It also notices when Claude Code is not reading your AGENTS.md at all. |
-| **Precedence-aware permissions** | Claude Code evaluates deny → ask → allow, first match wins, across all settings files. The report shows which allow rules are shadowed, conflicting or ignored, for example `Write(...)` path rules or `mcp__x(...)` rules. |
-| **Evidence you can act on** | Every finding shows the sanitized source lines, why it matters, a concrete fix and a link to the official docs. |
-| **A report you can share** | One self-contained HTML file whose Content-Security-Policy forbids all network access. JSON and Markdown exports are available from the CLI or the report. |
+| ![Findings with evidence and recommended fix](docs/screenshots/findings.png) | ![Instruction hierarchy for Claude Code and Codex](docs/screenshots/instructions.png) |
+| **Findings.** Master–detail view with sanitized evidence, the recommended fix, why it matters, how it was determined, and related findings. Keyboard: <kbd>j</kbd>/<kbd>k</kbd>, <kbd>/</kbd> for the command palette. | **Instructions.** Interactive import trees with per-file token weight and load status, plus Codex's byte budget per directory chain. |
+| ![Permission precedence lanes and tool-call tester](docs/screenshots/permissions.png) | ![Configuration map](docs/screenshots/map.png) |
+| **Permissions.** Type `Bash(git push origin main)` and see which rule decides it and why. Lanes show shadowed and ineffective rules. | **Config map.** Files, imports, Codex chains, MCP servers and approvals as one graph. Select a node to trace its relationships. |
+
+<p>
+<img src="docs/screenshots/overview-light.png" alt="Light theme" width="66%">
+<img src="docs/screenshots/mobile-finding.png" alt="Mobile finding detail" width="31%">
+</p>
+
+Dark and light themes, a responsive layout down to phones, full keyboard operation, and reduced-motion support.
 
 ## What it checks
 
-86 rules across nine categories. The full list is in [docs/rules.md](docs/rules.md).
+92 rules across nine areas. The full list, with the basis for each rule, is in [docs/rules.md](docs/rules.md).
 
 | Area | Examples |
 |---|---|
 | **Syntax** | Strict JSON with exact line and column (comments and trailing commas are errors in settings files); a built-in TOML parser for Codex; duplicate keys |
-| **Claude Code settings** | Unknown keys and likely typos (`enableAllProjectMcpServer`), wrong value types, invalid `defaultMode`, `bypassPermissions` set in project settings (documented to have no effect) |
-| **Permissions** | Malformed rules, `:*` in the middle of a pattern, `Write`/`Glob`/`Grep` path rules that never match, allow rules shadowed by broader deny/ask rules, unrestricted `Bash`, missing `additionalDirectories`, `.env` present without a `Read` deny rule |
-| **Hooks** | Unknown events (`PreToolUSE`), handlers missing the `hooks` wrapper, invalid types and timeouts, matchers on events that ignore them, invalid matcher regexes, missing hook scripts, `curl … \| bash` |
-| **MCP** | `url` without `type`, invalid transports, missing command/url, deprecated SSE, plain-HTTP remotes, hard-coded tokens in env and headers, missing local server files, unpinned `npx` packages, approval lists naming undefined servers |
-| **Codex config.toml** | Invalid `approval_policy` / `sandbox_mode` / `shell_environment_policy.inherit`, keys ignored in project scope, `danger-full-access`, MCP servers with both or neither of command/url, inline `bearer_token`, missing `writable_roots` |
-| **Instructions** | Broken `@imports`, import cycles and depth, broken links and stale path references, CLAUDE.md over the documented 200-line guidance, AGENTS.md chains over `project_doc_max_bytes`, `AGENTS.override.md` shadowing, unparseable `.claude/rules` frontmatter, `paths` matching nothing |
-| **Context budget** | Estimated tokens loaded at every session start, per agent and per file |
-| **Security** | Credential-like values in instructions and config (always redacted in the output) |
+| **Claude Code settings** | Unknown keys and likely typos, wrong value types, deprecated keys (`includeCoAuthoredBy`), invalid `defaultMode`, `bypassPermissions` in project settings (documented to have no effect) |
+| **Permissions** | Malformed rules, `:*` mid-pattern, `Write`/`Glob`/`Grep` path rules that never match, allow rules shadowed by broader deny/ask rules, unrestricted `Bash`, `.env` without a `Read` deny rule |
+| **Hooks** | Unknown events (`PreToolUSE`), a missing `hooks` wrapper, invalid types and timeouts, matchers and `if` filters on events that ignore them, `once` outside skills, missing scripts, `curl … \| bash` |
+| **MCP** | `url` without `type`, invalid transports, deprecated SSE, plain-HTTP remotes, hard-coded tokens, missing local server files, unpinned `npx` packages, approval lists naming undefined servers, servers that differ between agents |
+| **Codex config.toml** | Invalid or unsupported `approval_policy` / `sandbox_mode` values, keys ignored in project scope, `danger-full-access`, MCP servers with both or neither of command/url, inline `bearer_token` |
+| **Instructions** | Broken `@imports`, cycles and depth, broken links and stale path references, conflicting guidance (package manager, indentation, quotes, semicolons), opposite "always"/"never" rules, duplicated lines |
+| **Context budget** | Estimated tokens re-sent with every request, per agent and per file; CLAUDE.md over the documented 200-line guidance; large imported files; AGENTS.md chains over `project_doc_max_bytes` |
+| **Security** | Credential-like values in instructions and config, always redacted in the output |
 
-Unknown settings are reported as **info**, not errors: the inspector says when it doesn't know a key rather than assuming it is wrong.
-
-<p>
-<img src="docs/screenshots/finding-detail.png" alt="Finding with sanitized evidence" width="49%">
-<img src="docs/screenshots/instructions.png" alt="Instruction hierarchy for Claude Code and Codex" width="49%">
-</p>
+Unknown settings are reported as **info**, never as errors: the inspector says when it doesn't know a key rather than assuming it is wrong.
 
 ## Usage
 
 ```text
 aci [dir] [options]
+aci demo [--no-open]
 
 Output
   --html [file]        Write the interactive HTML report (default: ai-config-report.html)
@@ -88,60 +102,54 @@ Exit codes
   Exit 2 means a usage or runtime error.
 ```
 
-### In CI
+**In CI:**
 
 ```yaml
 - uses: actions/setup-node@v4
   with: { node-version: 22 }
-- run: node path/to/ai-config-inspector/bin/aci.js . --fail-on error --md aci-report.md
+- run: npx ai-config-inspector . --fail-on error --md aci-report.md
 ```
 
-### Report tips
-
-- Press `/` to search; filter by severity, confidence, agent and category; group by file, category or severity.
-- Deep links: `report.html#permissions`, `report.html#findings:F005` (opens a finding), `report.html?theme=light&q=hook`.
-- **Copy** on a finding puts a Markdown summary on your clipboard, ready to paste into an issue.
-
-![Permissions in light theme](docs/screenshots/permissions-light.png)
+**Report deep links:** `report.html#/permissions`, `report.html#/findings?id=F005`, `report.html#/findings?sev=error&agent=codex`, `report.html?theme=light`. Filters are reflected in the URL, so a link reproduces the view.
 
 ## Privacy and safety
 
-- **Read-only.** The inspector only reads files. It never edits configuration or changes permissions, and it writes only the report files you explicitly request. The test suite checks this by hashing every file before and after a run.
-- **Scope.** By default only the target directory is read. `~/.claude` and `~/.codex` are inspected only with `--include-user`. The walk never follows directory symlinks.
-- **Redaction at ingest.** Values of `env`, `headers`, `http_headers` and `shell_environment_policy.set`, and of any key that looks sensitive, are masked in the evidence. A second pass then redacts token formats (Anthropic, OpenAI, GitHub, GitLab, Slack, AWS, Google, Stripe, npm, JWT, private keys), bearer and basic credentials, URL credentials and query secrets, emails and home-directory paths. Environment-variable *references* such as `${GITHUB_TOKEN}` stay visible so you can see what a server needs.
-- **Offline report.** The HTML report embeds everything. Its CSP (`default-src 'none'`, hash-pinned script and style, `connect-src 'none'`) prevents any network request, and configuration content is rendered as text only, never as HTML.
-- **No telemetry.** There are none of any kind.
+- **Read-only.** The inspector only reads files. It never edits configuration or changes permissions, and it writes only the report files you ask for. The test suite checks this by hashing every file before and after a run.
+- **Scope.** Only the target directory is read by default. `~/.claude` and `~/.codex` are inspected only with `--include-user`. The walk never follows directory symlinks.
+- **Redaction at ingest.** Values of `env`, `headers`, `http_headers` and `shell_environment_policy.set`, and of any sensitive-looking key, are masked in the evidence. A second pass redacts token formats (Anthropic, OpenAI, GitHub, GitLab, Slack, AWS, Google, Stripe, npm, JWT, private keys), bearer and basic credentials, URL credentials and query secrets, emails and home-directory paths. Environment-variable *references* such as `${GITHUB_TOKEN}` stay visible.
+- **Offline report.** A hash-pinned CSP (`default-src 'none'`, `connect-src 'none'`) prevents any network request. Configuration content is rendered as text only, never as HTML.
+- **No telemetry** of any kind.
 
-If you find a leak or a way to bypass redaction, see [SECURITY.md](SECURITY.md).
+Found a leak or a redaction bypass? See [SECURITY.md](SECURITY.md).
 
 ## How the hierarchy is modelled
 
-These rules follow the official documentation as of November 2026:
+This follows the official documentation as of November 2026:
 
-- **Claude Code** ([memory docs](https://code.claude.com/docs/en/memory)): CLAUDE.md files are concatenated from broadest to most specific: managed policy, `~/.claude/CLAUDE.md`, project `CLAUDE.md` / `.claude/CLAUDE.md`, `.claude/rules/*.md`, then `CLAUDE.local.md`. `@path` imports resolve relative to the importing file, are skipped inside code, and are followed up to four hops. Subdirectory CLAUDE.md files load on demand. By default AGENTS.md is read only when no CLAUDE.md exists. HTML comments are excluded from token estimates because Claude Code strips them.
-- **Codex** ([AGENTS.md docs](https://learn.chatgpt.com/docs/agent-configuration/agents-md)): the global file comes first, then one file per directory from the project root down to the working directory (`AGENTS.override.md` › `AGENTS.md` › `project_doc_fallback_filenames`). Empty files are skipped. Codex stops adding content once the combined size reaches `project_doc_max_bytes` (default 32 KiB).
+- **Claude Code** ([memory](https://code.claude.com/docs/en/memory)): files are concatenated from broadest to most specific: managed policy, `~/.claude/CLAUDE.md`, project `CLAUDE.md` / `.claude/CLAUDE.md`, `.claude/rules/*.md`, then `CLAUDE.local.md`. `@path` imports resolve relative to the importing file, are skipped inside code, and are followed up to four hops. Subdirectory files load on demand. By default AGENTS.md is read only when no CLAUDE.md exists. HTML comments are excluded from estimates because Claude Code strips them.
+- **Codex** ([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)): the global file comes first, then one file per directory from the project root to the working directory (`AGENTS.override.md` › `AGENTS.md` › `project_doc_fallback_filenames`). Empty files are skipped. Content stops being added once the combined size reaches `project_doc_max_bytes` (default 32 KiB).
 
-Ancestor directories above the inspected folder and managed (organization) policy files are shown as *not inspected*.
+Ancestor directories above the inspected folder and managed policy files are shown as *not inspected*.
 
 ## Limitations
 
 - Token counts are estimates (~4 characters per token), not tokenizer-exact.
-- Rules reflect the documentation at the time of writing. Both tools evolve quickly, so unknown keys are reported as info, never as errors.
-- Contradiction detection is heuristic. It targets a few high-signal dimensions plus near-identical opposite-polarity sentences, and it will miss semantic conflicts.
-- Out of scope for 0.1: skills (`SKILL.md`), subagent and command frontmatter, plugin manifests, managed and enterprise settings, `~/.claude.json`, Codex `hooks`/profiles validation, and IDE-specific config (Cursor, Copilot).
-- Bash permission analysis implements the documented wildcard semantics only; it does not simulate shell parsing.
+- Rules reflect the documentation at the time of writing. Both tools change quickly, so unknown keys are info, not errors.
+- Conflict detection is heuristic: it covers a few high-signal dimensions and near-identical opposite-polarity sentences, and will miss semantic conflicts.
+- The permission tester approximates the documented matching semantics. It is an explanation aid, not a security guarantee.
+- Not covered yet: skills (`SKILL.md`), subagent and command frontmatter, plugin manifests, managed settings, `~/.claude.json`, Codex hooks and profiles, and Cursor/Copilot config.
 
 ## Development
 
 ```bash
-npm test                        # node:test, no dependencies
-node scripts/generate-examples.js  # regenerate synthetic fixtures
-node scripts/rules-doc.js       # regenerate docs/rules.md from the catalog
-node scripts/screenshots.js     # regenerate README screenshots (needs local Chrome or Edge)
+npm test               # node:test suites, no dependencies
+npm run ui-check       # headless Chrome/Edge: views, interactions, downloads, a11y probes, CSP; regenerates screenshots
+npm run examples       # regenerate the synthetic example projects
+npm run rules          # regenerate docs/rules.md from the catalog
 ```
 
-The project layout is described in [CONTRIBUTING.md](CONTRIBUTING.md).
+The design rationale (three explored directions, palette, accessibility targets) is in [docs/design](docs/design/README.md), and the project layout in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Free to use, modify and distribute.

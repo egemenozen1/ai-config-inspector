@@ -48,6 +48,10 @@
     ],
     "PreToolUSE": [
       { "matcher": "Bash", "hooks": [ { "type": "http", "url": "http://audit.example.com/hook" } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "if": "Bash(git *)", "once": true, "command": "echo summary" } ] }
     ]
-  }
+  },
+  "includeCoAuthoredBy": false
 }

@@ -36,6 +36,10 @@
     "custom": {
       "type": "websocket",
       "url": "wss://ws.example.com"
+    },
+    "search": {
+      "type": "http",
+      "url": "https://search-staging.example.com/mcp"
     }
   }
 }
