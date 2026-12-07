@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-07 · version 0.1.0 (released)_
 
-**Status: Maintenance / frozen.** Reason: complete for this batch; no new features, only security and correctness fixes. 2026-12-07: added `CHANGELOG.md`; CI actions bumped to `checkout@v7` and `setup-node@v7` (both run on Node 24; checkout v4 targets deprecated Node 20). Not pushed; CI result on the new versions is not yet verified.
+**Status: Maintenance / frozen.** Reason: complete for this batch; no new features, only security and correctness fixes. 2026-12-07: added `CHANGELOG.md`; CI actions bumped to `checkout@v7` and `setup-node@v7` (both run on Node 24; checkout v4 targets deprecated Node 20). Pushed as `695fc21`; CI run 47902479258 green on all jobs. npm `latest` stays 0.1.0 (no code change, no release).
 
 ## State
 - CLI (`bin/aci.js`, including `aci demo`), analysis engine (92 rules), text/JSON/Markdown/HTML renderers, synthetic examples, tests and docs.
@@ -59,7 +59,7 @@ _Last updated: 2026-12-07 · version 0.1.0 (released)_
 - **Audit:** history, identities and the 63-file package are clean (no personal email, credentials, private paths or internal references). The only bundled third-party asset is the Archivo font, under SIL OFL 1.1 with its licence file.
 
 ## Open items / limitations
-- CI actions were bumped from v4 (deprecated Node 20 runtime) to v7 locally on 2026-12-07; confirm green CI after the push.
+- CI actions were bumped from v4 (deprecated Node 20 runtime) to v7 on 2026-12-07; CI green (run 47902479258).
 - macOS runners can queue or be cancelled under GitHub capacity limits; rerun if needed.
 - npm provenance is not enabled: v0.1.0 was published from a local machine. Consider trusted publishing from CI for later versions.
 - Product candidates (not in scope for 0.1.0): SKILL.md and subagent frontmatter checks, Codex hooks and profiles, SARIF export.
