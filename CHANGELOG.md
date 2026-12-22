@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-23)
+
+- Claude Code settings: 125 documented keys (for example `skillOverrides`, `autoCompactEnabled`, `enableWorkflows`) are no longer reported as unknown.
+- The documented `Interrupt` hook event is recognized.
+- Sentences such as "Tokens: keep them short" in CLAUDE.md or AGENTS.md are no longer reported as credentials.
+
 ## 0.1.0 (2026-11-30)
 
 First public release.

@@ -1,6 +1,6 @@
 {
   "name": "ai-config-inspector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first, read-only inspector for Claude Code and Codex project configuration: instructions, permissions, hooks, MCP servers and context overhead.",
   "keywords": [
     "claude-code",

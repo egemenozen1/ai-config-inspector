@@ -1,6 +1,8 @@
 # Handover — AI Config Inspector
 
-_Last updated: 2026-12-07 · version 0.1.0 (released)_
+_Last updated: 2026-12-23 · version 0.1.1 prepared on `fix/first-run`, not pushed, not published (npm: 0.1.0)_
+
+**2026-12-23, v0.1.1:** 125 documented settings keys and the `Interrupt` hook event were reported as unknown; the list now matches the settings reference of 2026-12-23 (198 keys, new ones by name only, no type check). Sentences such as "Tokens: keep them short" are no longer reported as credentials.
 
 **Status: Maintenance / frozen.** Reason: complete for this batch; no new features, only security and correctness fixes. 2026-12-07: added `CHANGELOG.md`; CI actions bumped to `checkout@v7` and `setup-node@v7` (both run on Node 24; checkout v4 targets deprecated Node 20). Pushed as `695fc21`; CI run 47902479258 green on all jobs. npm `latest` stays 0.1.0 (no code change, no release).
 

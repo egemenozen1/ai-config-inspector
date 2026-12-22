@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { inspect } from '../src/inspect.js';
-import { parseRule, ruleCovers } from '../src/checks/claude-settings.js';
+import { parseRule, ruleCovers, SETTINGS_KEYS } from '../src/checks/claude-settings.js';
 import { RULES } from '../src/catalog.js';
 import { EXAMPLES, project, ids, find } from './helpers.js';
 
@@ -187,6 +187,23 @@ test('unknown but plausible settings are informational, not errors', () => {
   const dir = project({ '.claude/settings.json': { someFutureSetting: true, permissions: { allow: ['Bash(npm test)'] } } });
   const r = inspect(dir);
   assert.deepEqual(r.findings.map((f) => [f.ruleId, f.severity]), [['settings-unknown-key', 'info']]);
+});
+
+test('documented settings and hook events are recognized', () => {
+  const keys = ['skillOverrides', 'autoCompactEnabled', 'enableWorkflows', 'agent', 'includeGitInstructions', 'verbose'];
+  for (const k of keys) assert.ok(Object.hasOwn(SETTINGS_KEYS, k), k);
+  const dir = project({ '.claude/settings.json': {
+    skillOverrides: { demo: 'off' }, autoCompactEnabled: true, agent: 'reviewer',
+    hooks: { Interrupt: [{ matcher: 'user', hooks: [{ type: 'command', command: 'echo stopped' }] }] },
+  } });
+  assert.deepEqual(inspect(dir).findings.map((f) => f.ruleId), []);
+});
+
+test('prose after a colon in instructions is not a credential, a value still is', () => {
+  const prose = project({ 'CLAUDE.md': '# Rules\n\nApproval gates: section 2; standing authorizations: section 2a.\nTokens: keep them short.\nSecrets: never commit them.\n' });
+  assert.equal(find(inspect(prose), 'instructions-inline-secret').length, 0);
+  const real = project({ 'CLAUDE.md': '# Rules\n\nStaging password: hunterhunter\nAPI token: q7Zp2Lm9Xw4T use it for staging\n' });
+  assert.equal(find(inspect(real), 'instructions-inline-secret').length, 2);
 });
 
 test('legitimate capabilities are not flagged as security problems', () => {

@@ -169,11 +169,16 @@ function checkReferences(ctx, file) {
   }
 }
 
+// "Tokens: keep them short" is a sentence, not a credential: a plain word follows
+// the colon and the text goes on. A lone value or one with digits is still checked.
+const PROSE_COLON = /:\s+(?!(?:Bearer|Basic|Token)\b)(?=[A-Za-z]+[,.]?\s+\S)/g;
+
 function checkSecrets(ctx, file) {
   if (file.text === null) return;
   file.text.split(/\r?\n/).forEach((l, i) => {
-    const r = redactText(l);
-    if (r !== l && /\[REDACTED(?!:email)/.test(r))
+    const text = l.replace(PROSE_COLON, ' - ');
+    const r = redactText(text);
+    if (r !== text && /\[REDACTED(?!:email)/.test(r))
       ctx.add('instructions-inline-secret', { file, line: i + 1, message: 'This line contains what looks like a credential.', suggestion: 'Remove it from the instructions and rotate it if the file was ever committed or shared.' });
   });
 }
