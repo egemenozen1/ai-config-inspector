@@ -105,6 +105,8 @@ try {
   await p.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '/' }))`);
   check('"/" opens the command palette', await p.eval(`document.getElementById('palette').open`));
   await p.eval(`(() => { const i = document.querySelector('.pal-in input'); i.value = 'shadowed'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); })()`);
+  // The jump renders on hashchange: give a slow machine up to 3 s before judging.
+  await p.eval(`new Promise((done) => { const t0 = Date.now(); const tick = () => (/shadowed/i.test(document.querySelector('#detail h2')?.textContent || '') || Date.now() - t0 > 3000 ? done(true) : setTimeout(tick, 50)); tick(); })`);
   check('palette jumps to the finding', (await p.eval('location.hash')).startsWith('#/findings') && /shadowed/i.test(await p.eval(`document.querySelector('#detail h2').textContent`)));
 
   // Downloads into a controlled temporary directory
