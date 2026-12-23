@@ -1,6 +1,6 @@
 # Handover — AI Config Inspector
 
-_Last updated: 2026-12-23 · version 0.1.1 prepared on `fix/first-run`, not pushed, not published (npm: 0.1.0)_
+_Last updated: 2026-12-23 · version 0.1.1 on GitHub; npm publish pending, check with `npm view ai-config-inspector version`_
 
 **2026-12-23, v0.1.1:** 125 documented settings keys and the `Interrupt` hook event were reported as unknown; the list now matches the settings reference of 2026-12-23 (198 keys, new ones by name only, no type check). Sentences such as "Tokens: keep them short" are no longer reported as credentials.
 
